@@ -1,0 +1,5944 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Oxford 5000 · A1–C1 · Inggris–Indonesia</title>
+<meta name="description" content="Kosakata Oxford 5000 level CEFR A1–C1 dengan terjemahan Indonesia, filter jenis kata, bentuk kata kerja, kata sifat, kata benda, dan suara.">
+<meta name="theme-color" content="#2f6fed">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+
+<!--
+  FILE INI TERDIRI DARI 3 BAGIAN YANG SALING TERHUBUNG:
+  1) CSS         -> di dalam <style> (tampilan)
+  2) HTML        -> di dalam <body>  (kerangka halaman, tiap elemen punya id/class)
+  3) JAVASCRIPT  -> di dalam <script> (data kata + logika). Ia mencari elemen HTML lewat id
+                    (q, ac, lchips, chips, out) dan memakai class dari CSS (row, sp, vb, vf, sl, ...).
+-->
+
+<!-- ============================================================
+     BAGIAN 1 - CSS
+     ============================================================ -->
+<style>
+/* ---- Warna & tema (terang / gelap) ---- */
+:root {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  --bg: #faf8f4; --card: #fff; --ink: #1f2430; --mut: #6b7280;
+  --acc: #2f6fed; --line: #e6e2da; --chip: #eef2ff;
+  color-scheme: light dark;
+}
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14161b; --card: #1d2028; --ink: #e8eaf0; --mut: #9aa3b2;
+    --acc: #7aa2ff; --line: #2d313b; --chip: #252a38;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14161b; --card: #1d2028; --ink: #e8eaf0; --mut: #9aa3b2;
+  --acc: #7aa2ff; --line: #2d313b; --chip: #252a38;
+}
+
+/* ---- Dasar halaman ---- */
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.wrap { max-width: 720px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 1.35rem; margin: 4px 0; }
+.sub { color: var(--mut); font-size: .85rem; margin: 0 0 12px; }
+.lv {
+  display: inline-block; background: var(--acc); color: #fff; border-radius: 6px;
+  padding: 1px 8px; font-weight: 700; font-size: .8rem; margin-right: 6px;
+}
+input {
+  width: 100%; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--card); color: var(--ink); font-size: 1rem; margin-bottom: 10px;
+}
+.foot { color: var(--mut); font-size: .75rem; margin-top: 24px; }
+.empty { color: var(--mut); text-align: center; padding: 24px; }
+
+/* ---- Filter (level & jenis kata) ---- */
+.chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 6px; }
+.chips button {
+  flex: none; border: 1px solid var(--line); background: var(--chip); color: var(--ink);
+  border-radius: 999px; padding: 6px 12px; font-size: .82rem; cursor: pointer;
+}
+.chips button.on { background: var(--acc); color: #fff; border-color: var(--acc); }
+
+/* ---- Daftar kata ---- */
+h2 { font-size: 1rem; margin: 20px 0 8px; padding-bottom: 4px; border-bottom: 2px solid var(--acc); }
+h2 small { color: var(--mut); font-weight: 400; }
+.row {
+  display: flex; justify-content: space-between; gap: 12px; align-items: baseline;
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  padding: 9px 12px; margin-bottom: 6px;
+}
+.w { font-weight: 650; }
+.p { display: block; color: var(--mut); font-size: .72rem; margin: 2px 0 0; }
+.t { flex: 1; text-align: right; color: var(--ink); }
+
+/* ---- Fitur V1-5 (tombol di kanan baris kata kerja) ---- */
+.vb, .ab, .nb {
+  flex: none; align-self: center; border: 1px solid var(--acc); background: transparent;
+  color: var(--acc); border-radius: 999px; padding: 3px 9px; font-size: .72rem; cursor: pointer;
+}
+.vb.on, .ab.on, .nb.on { background: var(--acc); color: #fff; }
+.vf {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(86px, 1fr)); gap: 6px;
+  margin: -2px 0 8px; padding: 8px 10px; background: var(--chip); border-radius: 10px;
+  font-size: .84rem; font-weight: 600;
+}
+.vf b { display: block; color: var(--mut); font-weight: 500; font-size: .68rem; }
+.vf .sp { margin-left: 4px; padding: 1px 6px; }
+.vf .all { grid-column: 1 / -1; justify-self: start; margin: 2px 0 0; }
+.vf div.on { outline: 2px solid var(--acc); border-radius: 6px; }
+.vf .inf { grid-column: 1 / -1; font-size: .74rem; font-weight: 500; color: var(--mut); }
+.tag { display: inline-block; border-radius: 6px; padding: 0 6px; margin-right: 4px; font-size: .7rem; background: var(--acc); color: #fff; }
+.tag.irr { background: #c2410c; }
+
+/* ---- Fitur suara & pengejaan ---- */
+.acc { margin: 0 0 10px; font-size: .8rem; color: var(--mut); }
+.acc .sp { margin-left: 2px; }
+.nots .acc { color: #c2410c; }
+.sp {
+  border: 0; background: var(--chip); color: var(--ink); border-radius: 8px;
+  padding: 2px 8px; margin-left: 6px; font-size: .78rem; cursor: pointer; vertical-align: middle;
+}
+.sp.on { background: var(--acc); color: #fff; }
+.sl {
+  display: flex; flex-wrap: wrap; gap: 4px; margin: -2px 0 8px; padding: 8px 10px;
+  background: var(--chip); border-radius: 10px;
+}
+.sl span { min-width: 28px; text-align: center; padding: 3px 6px; border-radius: 6px; background: var(--card); font-weight: 700; }
+.sl span.on { background: var(--acc); color: #fff; }
+</style>
+</head>
+
+<body>
+<!-- ============================================================
+     BAGIAN 2 - HTML (kerangka halaman)
+     Isi daftar kata (#out) dan tombol filter (#lchips, #chips) diisi oleh JavaScript.
+     ============================================================ -->
+<div class="wrap">
+  <h1><span class="lv">A1–C1</span>Kosakata Inggris–Indonesia</h1>
+  <p class="sub">A1–C1 lengkap · daftar mengikuti Oxford 5000 by CEFR level</p>
+
+  <input id="q" type="search" placeholder="Cari kata atau arti…" autocomplete="off">
+  <div class="acc">Aksen suara: <button class="sp" id="ac" type="button">UK</button></div>
+
+  <div class="chips" id="lchips"></div>   <!-- filter level: A1, A2, B1, B2, C1 -->
+  <div class="chips" id="chips"></div>    <!-- filter jenis kata -->
+  <div id="out"></div>                    <!-- daftar kata -->
+
+  <p class="foot">Sumber daftar kata &amp; jenis kata: Oxford 3000™ dan Oxford 5000™ by CEFR level (Oxford University Press). Terjemahan Indonesia disusun oleh Claude; arti sebenarnya dapat bervariasi menurut konteks.</p>
+</div>
+
+<!-- ============================================================
+     BAGIAN 3 - JAVASCRIPT
+     ============================================================ -->
+<script>
+/* ---------- A. DATA ----------
+   Format tiap baris: kata|jenis kata|arti
+   Baris yang diawali # (mis. #B1) menandai pergantian level. */
+const WORDS_RAW = `a, an|art|sebuah, seorang
+about|prep,adv|tentang; sekitar
+above|prep,adv|di atas
+across|prep,adv|melintasi; di seberang
+action|n|tindakan, aksi
+activity|n|kegiatan, aktivitas
+actor|n|aktor
+actress|n|aktris
+add|v|menambah, menambahkan
+address|n|alamat
+adult|n|orang dewasa
+advice|n|saran, nasihat
+afraid|adj|takut
+after|prep|setelah, sesudah
+afternoon|n|sore, siang
+again|adv|lagi, kembali
+age|n|usia
+ago|adv|yang lalu
+agree|v|setuju
+air|n|udara
+airport|n|bandara
+all|det,pron|semua
+also|adv|juga
+always|adv|selalu
+amazing|adj|menakjubkan
+and|conj|dan
+angry|adj|marah
+animal|n|hewan
+another|det,pron|yang lain, satu lagi
+answer|n,v|jawaban; menjawab
+any|det,pron|ada, satu pun
+anyone|pron|siapa pun
+anything|pron|apa pun
+apartment|n|apartemen
+apple|n|apel
+April|n|April
+area|n|daerah, area
+arm|n|lengan
+around|prep,adv|sekitar, di sekeliling
+arrive|v|tiba
+art|n|seni
+article|n|artikel
+artist|n|seniman
+as|prep|sebagai
+ask|v|bertanya, meminta
+at|prep|di, pada
+August|n|Agustus
+aunt|n|bibi, tante
+autumn|n|musim gugur
+away|adv|jauh, pergi
+baby|n|bayi
+back|n,adv|punggung; kembali
+bad|adj|buruk, jahat
+bag|n|tas
+ball|n|bola
+banana|n|pisang
+band|n|band, kelompok musik
+bank|n|bank
+bath|n|mandi, bak mandi
+bathroom|n|kamar mandi
+be|v|adalah; menjadi
+beach|n|pantai
+beautiful|adj|cantik, indah
+because|conj|karena
+become|v|menjadi
+bed|n|tempat tidur
+bedroom|n|kamar tidur
+beer|n|bir
+before|prep|sebelum
+begin|v|mulai, memulai
+beginning|n|awal
+behind|prep,adv|di belakang
+believe|v|percaya
+below|adv,prep|di bawah
+best|adj|terbaik
+better|adj|lebih baik
+between|prep|di antara
+bicycle|n|sepeda
+big|adj|besar
+bike|n|sepeda
+bill|n|tagihan
+bird|n|burung
+birthday|n|ulang tahun
+black|adj,n|hitam
+blog|n|blog
+blonde|adj|pirang
+blue|adj,n|biru
+boat|n|perahu
+body|n|tubuh
+book|n|buku
+boot|n|sepatu bot
+bored|adj|bosan
+boring|adj|membosankan
+born|v|lahir
+both|det,pron|keduanya
+bottle|n|botol
+box|n|kotak
+boy|n|anak laki-laki
+boyfriend|n|pacar laki-laki
+bread|n|roti
+break|v,n|memecahkan; istirahat
+breakfast|n|sarapan
+bring|v|membawa
+brother|n|saudara laki-laki
+brown|adj,n|cokelat
+build|v|membangun
+building|n|gedung, bangunan
+bus|n|bus
+business|n|bisnis, usaha
+busy|adj|sibuk
+but|conj|tetapi
+butter|n|mentega
+buy|v|membeli
+by|prep|oleh; dekat
+bye|excl|dah, sampai jumpa
+cafe|n|kafe
+cake|n|kue
+call|v,n|memanggil; panggilan
+camera|n|kamera
+can|modal|dapat, bisa
+cannot|modal|tidak bisa
+capital|n,adj|ibu kota; huruf besar
+car|n|mobil
+card|n|kartu
+career|n|karier
+carrot|n|wortel
+carry|v|membawa
+cat|n|kucing
+CD|n|CD
+cent|n|sen
+centre|n|pusat
+century|n|abad
+chair|n|kursi
+change|v,n|mengubah; perubahan
+chart|n|bagan, grafik
+cheap|adj|murah
+check|v|memeriksa
+cheese|n|keju
+chicken|n|ayam
+child|n|anak
+chocolate|n|cokelat
+choose|v|memilih
+cinema|n|bioskop
+city|n|kota
+class|n|kelas
+classroom|n|ruang kelas
+clean|adj,v|bersih; membersihkan
+climb|v|memanjat, mendaki
+clock|n|jam dinding
+close|v|menutup
+clothes|n|pakaian
+club|n|klub
+coat|n|mantel
+coffee|n|kopi
+cold|adj,n|dingin; flu
+college|n|perguruan tinggi
+colour|n|warna
+come|v|datang
+common|adj|umum
+company|n|perusahaan
+compare|v|membandingkan
+complete|adj,v|lengkap; menyelesaikan
+computer|n|komputer
+concert|n|konser
+conversation|n|percakapan
+cook|v|memasak
+cooking|n|kegiatan memasak
+cool|adj|sejuk; keren
+correct|adj,v|benar; membetulkan
+cost|n,v|biaya; berharga
+could|modal|bisa, dapat (lampau)
+country|n|negara
+course|n|kursus, mata kuliah
+cousin|n|sepupu
+cow|n|sapi
+cream|n|krim
+create|v|menciptakan
+culture|n|budaya
+cup|n|cangkir
+customer|n|pelanggan
+cut|v|memotong
+dad|n|ayah, papa
+dance|n,v|tarian; menari
+dancer|n|penari
+dancing|n|kegiatan menari
+dangerous|adj|berbahaya
+dark|adj|gelap
+date|n|tanggal; kencan
+daughter|n|anak perempuan
+day|n|hari
+dear|adj|tersayang; yang terhormat
+December|n|Desember
+decide|v|memutuskan
+delicious|adj|lezat
+describe|v|menggambarkan
+description|n|deskripsi, gambaran
+design|n,v|desain; merancang
+desk|n|meja kerja
+detail|n|rincian
+dialogue|n|dialog
+dictionary|n|kamus
+die|v|meninggal, mati
+diet|n|diet, pola makan
+difference|n|perbedaan
+different|adj|berbeda
+difficult|adj|sulit
+dinner|n|makan malam
+dirty|adj|kotor
+discuss|v|membahas, mendiskusikan
+dish|n|hidangan; piring
+do|v,aux|melakukan, mengerjakan
+doctor|n|dokter
+dog|n|anjing
+dollar|n|dolar
+door|n|pintu
+down|adv,prep|ke bawah
+downstairs|adv|di lantai bawah
+draw|v|menggambar
+dress|n,v|gaun; berpakaian
+drink|n,v|minuman; minum
+drive|v|mengemudi
+driver|n|pengemudi, sopir
+during|prep|selama
+DVD|n|DVD
+each|det,pron,adv|setiap
+ear|n|telinga
+early|adj,adv|awal; lebih awal
+east|n,adj,adv|timur
+easy|adj|mudah
+eat|v|makan
+egg|n|telur
+eight|num|delapan
+eighteen|num|delapan belas
+eighty|num|delapan puluh
+elephant|n|gajah
+eleven|num|sebelas
+else|adv|lagi, selain itu
+email|n,v|email; mengirim email
+end|n,v|akhir; mengakhiri
+enjoy|v|menikmati
+enough|det,pron,adv|cukup
+euro|n|euro
+even|adv|bahkan
+evening|n|malam (petang)
+event|n|acara, peristiwa
+ever|adv|pernah
+every|det|setiap
+everybody|pron|semua orang
+everyone|pron|semua orang
+everything|pron|segala sesuatu
+exam|n|ujian
+example|n|contoh
+excited|adj|bersemangat, antusias
+exciting|adj|menyenangkan, seru
+exercise|n,v|latihan; berolahraga
+expensive|adj|mahal
+explain|v|menjelaskan
+extra|adj|tambahan
+eye|n|mata
+face|n|wajah
+fact|n|fakta
+fall|v|jatuh
+false|adj|salah, palsu
+family|n,adj|keluarga
+famous|adj|terkenal
+fantastic|adj|luar biasa
+far|adv|jauh
+farm|n|pertanian, peternakan
+farmer|n|petani
+fast|adj,adv|cepat
+fat|adj|gemuk
+father|n|ayah
+favourite|adj,n|favorit
+February|n|Februari
+feel|v|merasa
+feeling|n|perasaan
+festival|n|festival
+few|det,adj,pron|sedikit
+fifteen|num|lima belas
+fifth|num|kelima
+fifty|num|lima puluh
+fill|v|mengisi
+film|n|film
+final|adj|terakhir, final
+find|v|menemukan, mencari
+fine|adj|baik, sehat
+finish|v|menyelesaikan
+fire|n|api; kebakaran
+first|det,num,adv|pertama
+fish|n|ikan
+five|num|lima
+flat|n|apartemen, rumah susun
+flight|n|penerbangan
+floor|n|lantai
+flower|n|bunga
+fly|v|terbang
+follow|v|mengikuti
+food|n|makanan
+foot|n|kaki (telapak)
+football|n|sepak bola
+for|prep|untuk
+forget|v|lupa
+form|n,v|formulir; membentuk
+forty|num|empat puluh
+four|num|empat
+fourteen|num|empat belas
+fourth|num|keempat
+free|adj|gratis; bebas
+Friday|n|Jumat
+friend|n|teman
+friendly|adj|ramah
+from|prep|dari
+front|n,adj|depan, bagian depan
+fruit|n|buah
+full|adj|penuh
+fun|n|kesenangan
+funny|adj|lucu
+future|n|masa depan
+game|n|permainan
+garden|n|taman, kebun
+geography|n|geografi
+get|v|mendapatkan
+girl|n|anak perempuan
+girlfriend|n|pacar perempuan
+give|v|memberi
+glass|n|gelas; kaca
+go|v|pergi
+good|adj|baik, bagus
+goodbye|excl,n|selamat tinggal
+grandfather|n|kakek
+grandmother|n|nenek
+grandparent|n|kakek atau nenek
+great|adj|hebat, bagus sekali
+green|adj,n|hijau
+grey|adj,n|abu-abu
+group|n|kelompok
+grow|v|tumbuh; menanam
+guess|v,n|menebak; tebakan
+guitar|n|gitar
+gym|n|pusat kebugaran
+hair|n|rambut
+half|n,det,pron|setengah
+hand|n|tangan
+happen|v|terjadi
+happy|adj|bahagia, senang
+hard|adj,adv|keras; sulit
+hat|n|topi
+hate|v|membenci
+have|v|mempunyai, memiliki
+have to|modal|harus
+he|pron|dia (laki-laki)
+head|n|kepala
+health|n|kesehatan
+healthy|adj|sehat
+hear|v|mendengar
+hello|excl,n|halo
+help|v,n|membantu; bantuan
+her|pron,det|dia (perempuan); miliknya
+here|adv|di sini
+hey|excl|hei
+hi|excl|hai
+high|adj|tinggi
+him|pron|dia (laki-laki, objek)
+his|det|miliknya (laki-laki)
+history|n|sejarah
+hobby|n|hobi
+holiday|n|liburan
+home|n,adv|rumah; pulang
+homework|n|pekerjaan rumah
+hope|v|berharap
+horse|n|kuda
+hospital|n|rumah sakit
+hot|adj|panas; pedas
+hotel|n|hotel
+hour|n|jam (durasi)
+house|n|rumah
+how|adv|bagaimana
+however|adv|namun
+hundred|num|seratus
+hungry|adj|lapar
+husband|n|suami
+I|pron|saya, aku
+ice|n|es
+ice cream|n|es krim
+idea|n|ide, gagasan
+if|conj|jika, kalau
+imagine|v|membayangkan
+important|adj|penting
+improve|v|memperbaiki, meningkatkan
+in|prep,adv|di, dalam
+include|v|termasuk, menyertakan
+information|n|informasi
+interest|n,v|minat; menarik minat
+interested|adj|tertarik
+interesting|adj|menarik
+internet|n|internet
+interview|n,v|wawancara; mewawancarai
+into|prep|ke dalam
+introduce|v|memperkenalkan
+island|n|pulau
+it|pron|itu, ia (benda)
+its|det|miliknya (benda)
+jacket|n|jaket
+January|n|Januari
+jeans|n|jin
+job|n|pekerjaan
+join|v|bergabung
+journey|n|perjalanan
+juice|n|jus
+July|n|Juli
+June|n|Juni
+just|adv|hanya; baru saja
+keep|v|menyimpan; tetap
+key|n,adj|kunci; utama
+kilometre|n|kilometer
+kind|n|jenis
+kitchen|n|dapur
+know|v|tahu, mengenal
+land|n|tanah, daratan
+language|n|bahasa
+large|adj|besar
+last|det|terakhir; lalu
+late|adj,adv|terlambat; larut
+later|adv|nanti, kemudian
+laugh|v,n|tertawa; tawa
+learn|v|belajar
+leave|v|pergi; meninggalkan
+left|adj,adv,n|kiri
+leg|n|kaki (tungkai)
+lesson|n|pelajaran
+let|v|membiarkan, mengizinkan
+letter|n|surat; huruf
+library|n|perpustakaan
+lie|v|berbaring; berbohong
+life|n|hidup, kehidupan
+light|n,adj|cahaya; terang
+like|prep|seperti
+like|v|menyukai
+line|n|garis; antrean
+lion|n|singa
+list|n,v|daftar; mendaftar
+listen|v|mendengarkan
+little|adj,det,pron|kecil; sedikit
+live|v|tinggal, hidup
+local|adj|lokal, setempat
+long|adj,adv|panjang; lama
+look|v|melihat; tampak
+lose|v|kehilangan; kalah
+lot|pron,det,adv|banyak
+love|n,v|cinta; mencintai
+lunch|n|makan siang
+machine|n|mesin
+magazine|n|majalah
+main|adj|utama
+make|v|membuat
+man|n|laki-laki, pria
+many|det,pron|banyak
+map|n|peta
+March|n|Maret
+market|n|pasar
+married|adj|menikah
+match|n,v|pertandingan; cocok
+May|n|Mei
+maybe|adv|mungkin
+me|pron|saya, aku (objek)
+meal|n|hidangan, waktu makan
+mean|v|berarti; bermaksud
+meaning|n|arti, makna
+meat|n|daging
+meet|v|bertemu
+meeting|n|rapat, pertemuan
+member|n|anggota
+menu|n|menu
+message|n|pesan
+metre|n|meter
+midnight|n|tengah malam
+mile|n|mil
+milk|n|susu
+million|num|juta
+minute|n|menit
+miss|v|merindukan; ketinggalan
+mistake|n|kesalahan
+model|n|model, contoh
+modern|adj|modern
+moment|n|saat, momen
+Monday|n|Senin
+money|n|uang
+month|n|bulan
+more|det,pron,adv|lebih banyak; lebih
+morning|n|pagi
+most|det,pron,adv|paling; sebagian besar
+mother|n|ibu
+mountain|n|gunung
+mouse|n|tikus; mouse
+mouth|n|mulut
+move|v|bergerak, pindah
+movie|n|film
+much|det,pron,adv|banyak
+mum|n|mama, ibu
+museum|n|museum
+music|n|musik
+must|modal|harus
+my|det|milikku, -ku
+name|n,v|nama; menamai
+natural|adj|alami
+near|prep,adj,adv|dekat
+need|v|membutuhkan
+negative|adj|negatif
+neighbour|n|tetangga
+never|adv|tidak pernah
+new|adj|baru
+news|n|berita
+newspaper|n|surat kabar, koran
+next|adj,adv|berikutnya; selanjutnya
+next to|prep|di sebelah
+nice|adj|baik, menyenangkan
+night|n|malam
+nine|num|sembilan
+nineteen|num|sembilan belas
+ninety|num|sembilan puluh
+no|excl,det|tidak; tidak ada
+no one|pron|tidak ada seorang pun
+nobody|pron|tidak seorang pun
+north|n,adj,adv|utara
+nose|n|hidung
+not|adv|tidak
+note|n|catatan
+nothing|pron|tidak ada apa pun
+November|n|November
+now|adv|sekarang
+number|n|nomor, angka
+nurse|n|perawat
+object|n|benda, objek
+o’clock|adv|pukul
+October|n|Oktober
+of|prep|dari; milik
+off|adv,prep|mati, lepas; dari
+office|n|kantor
+often|adv|sering
+oh|excl|oh
+OK|excl,adj,adv|oke, baik
+old|adj|tua; lama
+on|prep,adv|di atas; menyala
+once|adv|sekali; dahulu
+one|num,det,pron|satu
+onion|n|bawang
+online|adj,adv|daring
+only|adj,adv|satu-satunya; hanya
+open|adj,v|terbuka; membuka
+opinion|n|pendapat
+opposite|adj,n,prep,adv|berlawanan; di seberang
+or|conj|atau
+orange|n,adj|jeruk; oranye
+order|n,v|pesanan; memesan
+other|adj,pron|lain
+our|det|milik kami/kita
+out|adv,prep|keluar
+outside|adv|di luar
+over|prep,adv|di atas; selesai
+own|adj,pron|sendiri
+page|n|halaman
+paint|v,n|mengecat; cat
+painting|n|lukisan
+pair|n|pasang, sepasang
+paper|n|kertas
+paragraph|n|paragraf
+parent|n|orang tua
+park|n,v|taman; parkir
+part|n|bagian
+partner|n|pasangan, rekan
+party|n|pesta
+passport|n|paspor
+past|adj,n,prep|lampau; masa lalu; melewati
+pay|v|membayar
+pen|n|pena
+pencil|n|pensil
+people|n|orang-orang
+pepper|n|merica; cabai
+perfect|adj|sempurna
+period|n|periode, masa
+person|n|orang
+personal|adj|pribadi
+phone|n,v|telepon; menelepon
+photo|n|foto
+photograph|n|foto
+phrase|n|frasa
+piano|n|piano
+picture|n|gambar
+piece|n|potong, bagian
+pig|n|babi
+pink|adj,n|merah muda
+place|n|tempat
+plan|n,v|rencana; merencanakan
+plane|n|pesawat
+plant|n|tanaman
+play|v,n|bermain; permainan
+player|n|pemain
+please|excl|tolong, silakan
+point|n|poin, titik
+police|n|polisi
+policeman|n|polisi (laki-laki)
+pool|n|kolam
+poor|adj|miskin
+popular|adj|populer
+positive|adj|positif
+possible|adj|mungkin
+post|n,v|pos; mengirim
+potato|n|kentang
+pound|n|pon
+practice|n|latihan
+practise|v|berlatih
+prefer|v|lebih suka
+prepare|v|menyiapkan
+present|adj,n|hadir; hadiah
+pretty|adj,adv|cantik; cukup
+price|n|harga
+probably|adv|kemungkinan besar
+problem|n|masalah
+product|n|produk
+programme|n|program, acara
+project|n|proyek
+purple|adj,n|ungu
+put|v|meletakkan
+quarter|n|seperempat
+question|n|pertanyaan
+quick|adj|cepat
+quickly|adv|dengan cepat
+quiet|adj|tenang, sepi
+quite|adv|cukup
+radio|n|radio
+rain|n,v|hujan; turun hujan
+read|v|membaca
+reader|n|pembaca
+reading|n|kegiatan membaca; bacaan
+ready|adj|siap
+real|adj|nyata, asli
+really|adv|sungguh, benar-benar
+reason|n|alasan
+red|adj,n|merah
+relax|v|bersantai
+remember|v|ingat
+repeat|v|mengulang
+report|n|laporan
+restaurant|n|restoran
+result|n|hasil
+return|v,n|kembali; pengembalian
+rice|n|nasi, beras
+rich|adj|kaya
+ride|v|mengendarai
+right|adj,adv,n|benar; kanan; hak
+river|n|sungai
+road|n|jalan
+room|n|ruangan, kamar
+routine|n|rutinitas
+rule|n|aturan
+run|v|berlari
+sad|adj|sedih
+salad|n|salad
+salt|n|garam
+same|adj,pron,adv|sama
+sandwich|n|sandwich
+Saturday|n|Sabtu
+say|v|mengatakan
+school|n|sekolah
+science|n|sains, ilmu pengetahuan
+scientist|n|ilmuwan
+sea|n|laut
+second|det,num|kedua
+second|n|detik
+section|n|bagian
+see|v|melihat
+sell|v|menjual
+send|v|mengirim
+sentence|n|kalimat
+September|n|September
+seven|num|tujuh
+seventeen|num|tujuh belas
+seventy|num|tujuh puluh
+share|v|berbagi
+she|pron|dia (perempuan)
+sheep|n|domba
+shirt|n|kemeja
+shoe|n|sepatu
+shop|n,v|toko; berbelanja
+shopping|n|belanja
+short|adj|pendek
+should|modal|sebaiknya
+show|v,n|menunjukkan; pertunjukan
+shower|n|pancuran; mandi
+sick|adj|sakit
+similar|adj|mirip
+sing|v|menyanyi
+singer|n|penyanyi
+sister|n|saudara perempuan
+sit|v|duduk
+situation|n|situasi
+six|num|enam
+sixteen|num|enam belas
+sixty|num|enam puluh
+skill|n|keterampilan
+skirt|n|rok
+sleep|v|tidur
+slow|adj|lambat
+small|adj|kecil
+snake|n|ular
+snow|n,v|salju; turun salju
+so|adv,conj|begitu; jadi
+some|det,pron|beberapa
+somebody|pron|seseorang
+someone|pron|seseorang
+something|pron|sesuatu
+sometimes|adv|kadang-kadang
+son|n|anak laki-laki
+song|n|lagu
+soon|adv|segera
+sorry|adj,excl|menyesal; maaf
+sound|n,v|bunyi; terdengar
+soup|n|sup
+south|n,adj,adv|selatan
+space|n|ruang; luar angkasa
+speak|v|berbicara
+special|adj|istimewa
+spell|v|mengeja
+spelling|n|ejaan
+spend|v|menghabiskan
+sport|n|olahraga
+spring|n|musim semi
+stand|v|berdiri
+star|n|bintang
+start|v|memulai
+statement|n|pernyataan
+station|n|stasiun
+stay|v|tinggal, menginap
+still|adv|masih
+stop|v,n|berhenti; pemberhentian
+story|n|cerita
+street|n|jalan
+strong|adj|kuat
+student|n|pelajar, mahasiswa
+study|n,v|studi; belajar
+style|n|gaya
+subject|n|subjek; mata pelajaran
+success|n|keberhasilan
+sugar|n|gula
+summer|n|musim panas
+sun|n|matahari
+Sunday|n|Minggu
+supermarket|n|supermarket
+sure|adj|yakin
+sweater|n|sweter
+swim|v|berenang
+swimming|n|renang
+table|n|meja
+take|v|mengambil
+talk|v|berbicara, mengobrol
+tall|adj|tinggi
+taxi|n|taksi
+tea|n|teh
+teach|v|mengajar
+teacher|n|guru
+team|n|tim
+teenager|n|remaja
+telephone|n,v|telepon
+television|n|televisi
+tell|v|memberi tahu
+ten|num|sepuluh
+tennis|n|tenis
+terrible|adj|mengerikan, buruk sekali
+test|n,v|tes; menguji
+text|n|teks
+than|conj|daripada
+thank|v|berterima kasih
+thanks|excl,n|terima kasih
+that|det,pron,conj|itu; bahwa
+the|art|kata sandang tentu
+theatre|n|teater
+their|det|milik mereka
+them|pron|mereka (objek)
+then|adv|lalu, kemudian
+there|adv|di sana
+they|pron|mereka
+thing|n|benda, hal
+think|v|berpikir
+third|num|ketiga
+thirsty|adj|haus
+thirteen|num|tiga belas
+thirty|num|tiga puluh
+this|det,pron|ini
+thousand|num|seribu
+three|num|tiga
+through|prep,adv|melalui
+Thursday|n|Kamis
+ticket|n|tiket
+time|n|waktu
+tired|adj|lelah
+title|n|judul
+to|prep|ke; untuk
+today|adv,n|hari ini
+together|adv|bersama
+toilet|n|toilet
+tomato|n|tomat
+tomorrow|adv,n|besok
+tonight|adv,n|malam ini
+too|adv|juga; terlalu
+tooth|n|gigi
+topic|n|topik
+tourist|n|turis
+town|n|kota kecil
+traffic|n|lalu lintas
+train|n|kereta api
+travel|v,n|bepergian; perjalanan
+tree|n|pohon
+trip|n|perjalanan
+trousers|n|celana panjang
+true|adj|benar
+try|v|mencoba
+T-shirt|n|kaus
+Tuesday|n|Selasa
+turn|v,n|berbelok; giliran
+TV|n|TV
+twelve|num|dua belas
+twenty|num|dua puluh
+twice|adv|dua kali
+two|num|dua
+type|n|jenis
+umbrella|n|payung
+uncle|n|paman
+under|prep,adv|di bawah
+understand|v|mengerti
+university|n|universitas
+until|conj,prep|sampai
+up|adv,prep|ke atas
+upstairs|adv|di lantai atas
+us|pron|kami, kita (objek)
+use|v|menggunakan
+useful|adj|berguna
+usually|adv|biasanya
+vacation|n|liburan
+vegetable|n|sayuran
+very|adv|sangat
+video|n|video
+village|n|desa
+visit|v,n|mengunjungi; kunjungan
+visitor|n|pengunjung
+wait|v|menunggu
+waiter|n|pelayan
+wake|v|bangun
+walk|v,n|berjalan; jalan kaki
+wall|n|dinding
+want|v|ingin
+warm|adj|hangat
+wash|v|mencuci
+watch|v,n|menonton; jam tangan
+water|n|air
+way|n|cara; jalan
+we|pron|kami, kita
+wear|v|memakai
+weather|n|cuaca
+website|n|situs web
+Wednesday|n|Rabu
+week|n|minggu
+weekend|n|akhir pekan
+welcome|excl,v,adj|selamat datang; menyambut
+well|adv,adj,excl|dengan baik; sehat; nah
+west|n,adj,adv|barat
+what|pron,det|apa
+when|adv,pron,conj|kapan; ketika
+where|adv,conj|di mana
+which|pron,det|yang mana
+white|adj,n|putih
+who|pron|siapa
+why|adv|mengapa
+wife|n|istri
+will|modal|akan
+win|v|menang
+window|n|jendela
+wine|n|anggur
+winter|n|musim dingin
+with|prep|dengan
+without|prep|tanpa
+woman|n|perempuan, wanita
+wonderful|adj|menakjubkan
+word|n|kata
+work|v,n|bekerja; pekerjaan
+worker|n|pekerja
+world|n|dunia
+would|modal|akan (lampau)
+write|v|menulis
+writer|n|penulis
+writing|n|tulisan
+wrong|adj|salah
+yeah|excl|ya
+year|n|tahun
+yellow|adj,n|kuning
+yes|excl|ya
+yesterday|adv,n|kemarin
+you|pron|kamu, Anda
+young|adj|muda
+your|det|milikmu
+yourself|pron|dirimu sendiri
+#A2
+ability|n|kemampuan
+able|adj|mampu
+abroad|adv|di luar negeri
+accept|v|menerima
+accident|n|kecelakaan
+according to|prep|menurut
+achieve|v|mencapai
+act|v|bertindak
+active|adj|aktif
+actually|adv|sebenarnya
+adult|adj|dewasa
+advantage|n|keuntungan
+adventure|n|petualangan
+advertise|v|mengiklankan
+advertisement|n|iklan
+advertising|n|periklanan
+affect|v|memengaruhi
+after|conj,adv|setelah; sesudahnya
+against|prep|melawan
+ah|excl|ah
+airline|n|maskapai penerbangan
+alive|adj|hidup
+all|adv|sepenuhnya
+all right|adj,adv,excl|baik-baik saja; oke
+allow|v|mengizinkan
+almost|adv|hampir
+alone|adj,adv|sendirian
+along|prep,adv|sepanjang
+already|adv|sudah
+alternative|n|alternatif
+although|conj|meskipun
+among|prep|di antara
+amount|n|jumlah
+ancient|adj|kuno
+ankle|n|pergelangan kaki
+any|adv|sedikit pun
+anybody|pron|siapa pun
+any more|adv|lagi
+anyway|adv|bagaimanapun
+anywhere|adv,pron|di mana pun
+app|n|aplikasi
+appear|v|muncul; tampak
+appearance|n|penampilan
+apply|v|melamar; menerapkan
+architect|n|arsitek
+architecture|n|arsitektur
+argue|v|berdebat
+argument|n|argumen; pertengkaran
+army|n|tentara
+arrange|v|mengatur
+arrangement|n|pengaturan
+as|adv,conj|sebagai; ketika
+asleep|adj|tertidur
+assistant|n,adj|asisten
+athlete|n|atlet
+attack|n,v|serangan; menyerang
+attend|v|menghadiri
+attention|n,excl|perhatian
+attractive|adj|menarik
+audience|n|penonton
+author|n|penulis
+available|adj|tersedia
+average|adj,n|rata-rata
+avoid|v|menghindari
+award|n|penghargaan
+awful|adj|mengerikan
+back|adj|belakang
+background|n|latar belakang
+badly|adv|dengan buruk
+bar|n|bar; batang
+baseball|n|bisbol
+based|adj|berdasarkan
+basketball|n|bola basket
+bean|n|kacang
+bear|n|beruang
+beat|v|mengalahkan; memukul
+beef|n|daging sapi
+before|conj,adv|sebelum; sebelumnya
+behave|v|berperilaku
+behaviour|n|perilaku
+belong|v|menjadi milik; termasuk
+belt|n|ikat pinggang; sabuk
+benefit|n|manfaat
+best|adv,n|paling baik; yang terbaik
+better|adv|lebih baik
+between|adv|di antaranya
+billion|num|miliar
+bin|n|tempat sampah
+biology|n|biologi
+birth|n|kelahiran
+biscuit|n|biskuit
+bit|n|sedikit; potongan
+blank|adj,n|kosong
+blood|n|darah
+blow|v|meniup
+board|n|papan; dewan
+boil|v|merebus; mendidih
+bone|n|tulang
+book|v|memesan
+borrow|v|meminjam
+boss|n|bos, atasan
+bottom|n,adj|dasar; paling bawah
+bowl|n|mangkuk
+brain|n|otak
+bridge|n|jembatan
+bright|adj|terang; cerah
+brilliant|adj|cemerlang
+broken|adj|rusak, patah
+brush|v,n|menyikat; sikat
+burn|v|membakar; terbakar
+businessman|n|pengusaha
+button|n|tombol; kancing
+camp|n,v|kemah; berkemah
+camping|n|berkemah
+can|n|kaleng
+care|n,v|perhatian; peduli
+careful|adj|hati-hati
+carefully|adv|dengan hati-hati
+carpet|n|karpet
+cartoon|n|kartun
+case|n|kasus; kotak
+cash|n|uang tunai
+castle|n|kastil
+catch|v|menangkap
+cause|n,v|penyebab; menyebabkan
+celebrate|v|merayakan
+celebrity|n|selebritas
+certain|adj|pasti; tertentu
+certainly|adv|tentu saja
+chance|n|kesempatan; peluang
+character|n|karakter; tokoh
+charity|n|amal
+chat|v,n|mengobrol; obrolan
+check|n|pemeriksaan
+chef|n|koki
+chemistry|n|kimia
+chip|n|keripik; keping
+choice|n|pilihan
+church|n|gereja
+cigarette|n|rokok
+circle|n,v|lingkaran; melingkari
+classical|adj|klasik
+clear|adj|jelas; bersih
+clearly|adv|dengan jelas
+clever|adj|pintar, cerdik
+climate|n|iklim
+close|adj|dekat
+closed|adj|tutup, tertutup
+clothing|n|pakaian
+cloud|n|awan
+coach|n|pelatih
+coast|n|pantai, pesisir
+code|n|kode
+colleague|n|rekan kerja
+collect|v|mengumpulkan
+column|n|kolom; tiang
+comedy|n|komedi
+comfortable|adj|nyaman
+comment|n|komentar
+communicate|v|berkomunikasi
+community|n|komunitas
+compete|v|bersaing
+competition|n|kompetisi
+complain|v|mengeluh
+completely|adv|sepenuhnya
+condition|n|kondisi; syarat
+conference|n|konferensi
+connect|v|menghubungkan
+connected|adj|terhubung
+consider|v|mempertimbangkan
+contain|v|mengandung
+context|n|konteks
+continent|n|benua
+continue|v|melanjutkan
+control|n,v|kendali; mengendalikan
+cook|n|juru masak
+cooker|n|kompor
+copy|n,v|salinan; menyalin
+corner|n|sudut
+correctly|adv|dengan benar
+count|v|menghitung
+couple|n|pasangan; sepasang
+cover|v|menutupi
+crazy|adj|gila
+creative|adj|kreatif
+credit|n|kredit
+crime|n|kejahatan
+criminal|n|penjahat
+cross|v,n|menyeberang; silang
+crowd|n|kerumunan
+crowded|adj|ramai, padat
+cry|v|menangis
+cupboard|n|lemari
+curly|adj|keriting
+cycle|n,v|siklus; bersepeda
+daily|adj|harian
+danger|n|bahaya
+dark|n|kegelapan
+data|n|data
+dead|adj|mati
+deal|v|menangani; berurusan
+dear|excl|aduh
+death|n|kematian
+decision|n|keputusan
+deep|adj|dalam
+definitely|adv|pasti, tentu
+degree|n|gelar; derajat
+dentist|n|dokter gigi
+department|n|departemen, bagian
+depend|v|bergantung
+desert|n|gurun
+designer|n|perancang
+destroy|v|menghancurkan
+detective|n|detektif
+develop|v|mengembangkan
+device|n|perangkat
+diary|n|buku harian
+differently|adv|secara berbeda
+digital|adj|digital
+direct|adj|langsung
+direction|n|arah
+director|n|direktur; sutradara
+disagree|v|tidak setuju
+disappear|v|menghilang
+disaster|n|bencana
+discover|v|menemukan
+discovery|n|penemuan
+discussion|n|diskusi
+disease|n|penyakit
+distance|n|jarak
+divorced|adj|bercerai
+document|n|dokumen
+double|adj,det,pron,v|ganda; menggandakan
+download|v,n|mengunduh; unduhan
+downstairs|adj|di lantai bawah
+drama|n|drama
+drawing|n|gambar
+dream|n,v|mimpi; bermimpi
+drive|n|perjalanan berkendara
+driving|n|mengemudi
+drop|v|menjatuhkan; jatuh
+drug|n|obat; narkoba
+dry|adj,v|kering; mengeringkan
+earn|v|menghasilkan; mendapatkan
+earth|n|bumi
+easily|adv|dengan mudah
+education|n|pendidikan
+effect|n|efek, dampak
+either|det,pron,adv|salah satu; juga tidak
+electric|adj|listrik
+electrical|adj|kelistrikan
+electricity|n|listrik
+electronic|adj|elektronik
+employ|v|mempekerjakan
+employee|n|karyawan
+employer|n|pemberi kerja
+empty|adj|kosong
+ending|n|akhir, penutup
+energy|n|energi
+engine|n|mesin
+engineer|n|insinyur
+enormous|adj|sangat besar
+enter|v|masuk; memasukkan
+environment|n|lingkungan
+equipment|n|peralatan
+error|n|kesalahan
+especially|adv|terutama
+essay|n|esai
+everyday|adj|sehari-hari
+everywhere|adv|di mana-mana
+evidence|n|bukti
+exact|adj|tepat
+exactly|adv|tepatnya
+excellent|adj|sangat baik
+except|prep|kecuali
+exist|v|ada, eksis
+expect|v|mengharapkan
+experience|n|pengalaman
+experiment|n|eksperimen
+expert|n,adj|ahli
+explanation|n|penjelasan
+express|v|mengungkapkan
+expression|n|ungkapan; ekspresi
+extreme|adj|ekstrem
+extremely|adv|sangat
+factor|n|faktor
+factory|n|pabrik
+fail|v|gagal
+fair|adj|adil
+fall|n|musim gugur; jatuh
+fan|n|penggemar; kipas
+farm|v|bertani
+farming|n|pertanian
+fashion|n|mode
+fat|n|lemak
+fear|n|ketakutan
+feature|n|fitur, ciri
+feed|v|memberi makan
+female|adj,n|perempuan
+fiction|n|fiksi
+field|n|lapangan; bidang
+fight|v,n|berkelahi; perkelahian
+figure|n|angka; sosok
+film|v|merekam film
+final|n|final
+finally|adv|akhirnya
+finger|n|jari
+finish|n|akhir; garis finis
+first|n|yang pertama
+firstly|adv|pertama-tama
+fish|v|memancing
+fishing|n|memancing
+fit|v,adj|muat, pas; bugar
+fix|v|memperbaiki
+flat|adj|datar
+flu|n|flu
+fly|n|lalat
+flying|n,adj|penerbangan; terbang
+focus|v,n|berfokus; fokus
+following|adj|berikut
+foreign|adj|asing
+forest|n|hutan
+fork|n|garpu
+formal|adj|formal
+fortunately|adv|untungnya
+forward|adv|ke depan
+free|adv|dengan gratis
+fresh|adj|segar
+fridge|n|kulkas
+frog|n|katak
+fun|adj|menyenangkan
+furniture|n|perabot
+further|adj|lebih jauh; tambahan
+future|adj|masa depan
+gallery|n|galeri
+gap|n|celah, jarak
+gas|n|gas
+gate|n|gerbang
+general|adj|umum
+gift|n|hadiah
+goal|n|tujuan; gol
+god|n|tuhan
+gold|n,adj|emas
+golf|n|golf
+good|n|kebaikan
+government|n|pemerintah
+grass|n|rumput
+greet|v|menyapa
+ground|n|tanah
+guest|n|tamu
+guide|n,v|pemandu; memandu
+gun|n|senjata api
+guy|n|cowok, orang
+habit|n|kebiasaan
+half|adv|setengah
+hall|n|aula
+happily|adv|dengan bahagia
+have|aux|sudah (kata bantu)
+headache|n|sakit kepala
+heart|n|jantung; hati
+heat|n,v|panas; memanaskan
+heavy|adj|berat
+height|n|tinggi
+helpful|adj|membantu
+hero|n|pahlawan
+hers|pron|miliknya (perempuan)
+herself|pron|dirinya sendiri (perempuan)
+hide|v|bersembunyi
+high|adv|tinggi
+hill|n|bukit
+himself|pron|dirinya sendiri (laki-laki)
+his|pron|miliknya (laki-laki)
+hit|v,n|memukul; pukulan
+hockey|n|hoki
+hold|v|memegang
+hole|n|lubang
+home|adj|rumah
+hope|n|harapan
+huge|adj|sangat besar
+human|adj,n|manusia
+hurt|v,adj|menyakiti; terluka
+ideal|adj|ideal
+identify|v|mengenali
+ill|adj|sakit
+illness|n|penyakit
+image|n|gambar, citra
+immediately|adv|segera
+impossible|adj|mustahil
+included|adj|termasuk
+including|prep|termasuk
+increase|v,n|meningkat; peningkatan
+incredible|adj|luar biasa
+independent|adj|mandiri
+individual|n,adj|individu; perorangan
+industry|n|industri
+informal|adj|tidak formal
+injury|n|cedera
+insect|n|serangga
+inside|prep,adv,n,adj|di dalam
+instead|adv|sebagai gantinya
+instruction|n|instruksi
+instructor|n|instruktur
+instrument|n|alat; instrumen
+intelligent|adj|cerdas
+international|adj|internasional
+introduction|n|pengantar
+invent|v|menciptakan
+invention|n|penemuan
+invitation|n|undangan
+invite|v|mengundang
+involve|v|melibatkan
+item|n|barang, butir
+itself|pron|dirinya sendiri (benda)
+jam|n|selai; macet
+jazz|n|jazz
+jewellery|n|perhiasan
+joke|n,v|lelucon; bercanda
+journalist|n|jurnalis
+jump|v,n|melompat; lompatan
+kid|n|anak
+kill|v|membunuh
+king|n|raja
+knee|n|lutut
+knife|n|pisau
+knock|v|mengetuk
+knowledge|n|pengetahuan
+lab|n|laboratorium
+lady|n|nyonya, wanita
+lake|n|danau
+lamp|n|lampu
+land|v|mendarat
+laptop|n|laptop
+last|adv,n|terakhir kali; yang terakhir
+last|v|bertahan, berlangsung
+later|adj|lebih lambat
+laughter|n|tawa
+law|n|hukum
+lawyer|n|pengacara
+lazy|adj|malas
+lead|v|memimpin
+leader|n|pemimpin
+learning|n|pembelajaran
+least|det,pron,adv|paling sedikit
+lecture|n,v|kuliah; memberi kuliah
+lemon|n|lemon
+lend|v|meminjamkan
+less|det,pron,adv|lebih sedikit
+level|n|tingkat
+lifestyle|n|gaya hidup
+lift|v,n|mengangkat; lift
+light|v|menyalakan
+light|adj|ringan
+likely|adj|mungkin, berkemungkinan
+link|n,v|tautan; menghubungkan
+listener|n|pendengar
+little|adv|sedikit
+lock|v,n|mengunci; kunci
+look|n|tampilan; pandangan
+lorry|n|truk
+lost|adj|hilang; tersesat
+loud|adj,adv|keras (suara)
+loudly|adv|dengan keras
+lovely|adj|indah, menyenangkan
+low|adj,adv|rendah
+luck|n|keberuntungan
+lucky|adj|beruntung
+mail|n,v|surat; mengirim surat
+major|adj|utama, besar
+male|adj,n|laki-laki
+manage|v|mengelola; berhasil
+manager|n|manajer
+manner|n|cara; sikap
+mark|v,n|menandai; tanda; nilai
+marry|v|menikah
+material|n|bahan
+mathematics|n|matematika
+maths|n|matematika
+matter|n,v|masalah; penting
+may|modal|boleh; mungkin
+media|n|media
+medical|adj|medis
+medicine|n|obat; ilmu kedokteran
+memory|n|ingatan; memori
+mention|v|menyebutkan
+metal|n|logam
+method|n|metode
+middle|n,adj|tengah
+might|modal|mungkin
+mind|n,v|pikiran; keberatan
+mine|pron|milikku
+mirror|n|cermin
+missing|adj|hilang
+mobile|adj,n|bergerak; ponsel
+monkey|n|monyet
+moon|n|bulan
+mostly|adv|sebagian besar
+motorcycle|n|sepeda motor
+movement|n|gerakan
+musical|adj|musikal
+musician|n|musisi
+myself|pron|diriku sendiri
+narrow|adj|sempit
+national|adj|nasional
+nature|n|alam
+nearly|adv|hampir
+necessary|adj|perlu
+neck|n|leher
+need|n|kebutuhan
+neither|det,pron|tidak satu pun
+nervous|adj|gugup
+network|n|jaringan
+noise|n|kebisingan
+noisy|adj|bising
+none|pron|tidak ada
+normal|adj|normal
+normally|adv|biasanya
+notice|v,n|memperhatikan; pemberitahuan
+novel|n|novel
+nowhere|adv|tidak ke mana pun
+number|v|memberi nomor
+nut|n|kacang; mur
+ocean|n|samudra
+offer|v,n|menawarkan; tawaran
+officer|n|petugas
+oil|n|minyak
+onto|prep|ke atas
+opportunity|n|kesempatan
+option|n|pilihan
+ordinary|adj|biasa
+organization|n|organisasi
+organize|v|mengatur
+original|adj|asli; orisinal
+ourselves|pron|diri kami sendiri
+outside|prep,n,adj|di luar; bagian luar
+oven|n|oven
+own|v|memiliki
+owner|n|pemilik
+pack|v|mengemas
+pain|n|rasa sakit
+painter|n|pelukis; tukang cat
+palace|n|istana
+pants|n|celana
+parking|n|parkir
+particular|adj|tertentu
+pass|v|melewati; lulus
+passenger|n|penumpang
+past|adv|lewat
+patient|n|pasien
+pattern|n|pola
+pay|n|gaji
+peace|n|perdamaian
+penny|n|peni
+per|prep|per
+per cent|n,adj,adv|persen
+perform|v|tampil; melakukan
+perhaps|adv|mungkin
+permission|n|izin
+personality|n|kepribadian
+pet|n|hewan peliharaan
+petrol|n|bensin
+photograph|v|memotret
+physical|adj|fisik
+physics|n|fisika
+pick|v|memilih; memetik
+pilot|n|pilot
+planet|n|planet
+plant|v|menanam
+plastic|n,adj|plastik
+plate|n|piring
+platform|n|peron; platform
+please|v|menyenangkan
+pleased|adj|senang
+pocket|n|saku
+polite|adj|sopan
+pollution|n|polusi
+pop|n,adj|musik pop; populer
+population|n|penduduk
+position|n|posisi
+possession|n|barang milik
+possibility|n|kemungkinan
+poster|n|poster
+power|n|kekuatan; daya
+predict|v|memprediksi
+present|v|menyajikan; memperkenalkan
+president|n|presiden
+prevent|v|mencegah
+print|v|mencetak
+printer|n|pencetak, printer
+prison|n|penjara
+prize|n|hadiah
+process|n|proses
+produce|v|menghasilkan
+professional|adj|profesional
+professor|n|profesor
+profile|n|profil
+program|n|program
+progress|n|kemajuan
+promise|v,n|berjanji; janji
+pronounce|v|mengucapkan
+protect|v|melindungi
+provide|v|menyediakan
+pub|n|pub
+public|adj,n|umum; masyarakat
+publish|v|menerbitkan
+pull|v|menarik
+purpose|n|tujuan
+push|v|mendorong
+quality|n|kualitas
+quantity|n|jumlah
+queen|n|ratu
+question|v|menanyai
+quietly|adv|dengan tenang
+race|n,v|perlombaan; berlomba
+railway|n|jalur kereta api
+raise|v|mengangkat; menaikkan
+rate|n|tingkat; tarif
+rather|adv|agak; lebih suka
+reach|v|mencapai
+react|v|bereaksi
+realize|v|menyadari
+receive|v|menerima
+recent|adj|baru-baru ini
+recently|adv|belakangan ini
+reception|n|resepsi
+recipe|n|resep
+recognize|v|mengenali
+recommend|v|merekomendasikan
+record|n,v|rekaman; merekam
+recording|n|rekaman
+recycle|v|mendaur ulang
+reduce|v|mengurangi
+refer|v|merujuk
+refuse|v|menolak
+region|n|wilayah
+regular|adj|teratur
+relationship|n|hubungan
+remove|v|menghapus; memindahkan
+repair|v|memperbaiki
+replace|v|mengganti
+reply|v,n|membalas; balasan
+report|v|melaporkan
+reporter|n|reporter
+request|n|permintaan
+research|n,v|penelitian; meneliti
+researcher|n|peneliti
+respond|v|menanggapi
+response|n|tanggapan
+rest|n|sisa
+rest|n,v|istirahat; beristirahat
+review|n,v|ulasan; meninjau
+ride|n|perjalanan berkendara
+ring|n|cincin
+ring|v|berdering; menelepon
+rise|v|naik
+rock|n|batu
+rock|n|musik rock
+role|n|peran
+roof|n|atap
+round|adj,adv,prep|bulat; berkeliling
+route|n|rute
+rubbish|n|sampah
+rude|adj|kasar, tidak sopan
+run|n|lari
+runner|n|pelari
+running|n|lari
+sadly|adv|sayangnya
+safe|adj|aman
+sail|v|berlayar
+sailing|n|layar; berlayar
+salary|n|gaji
+sale|n|penjualan; obral
+sauce|n|saus
+save|v|menyimpan; menyelamatkan
+scared|adj|takut
+scary|adj|menakutkan
+scene|n|adegan
+schedule|n|jadwal
+score|v,n|mencetak skor; skor
+screen|n|layar
+search|n,v|pencarian; mencari
+season|n|musim
+seat|n|tempat duduk
+second|adv|kedua
+secondly|adv|kedua
+secret|adj,n|rahasia
+secretary|n|sekretaris
+seem|v|tampaknya
+sense|n|indra; perasaan
+separate|adj|terpisah
+series|n|serial; rangkaian
+serious|adj|serius
+serve|v|melayani; menyajikan
+service|n|layanan
+several|det,pron|beberapa
+shake|v|menggoyang
+shall|modal|akan
+shape|n|bentuk
+sheet|n|lembar
+ship|n|kapal
+shoulder|n|bahu
+shout|v,n|berteriak; teriakan
+shut|v,adj|menutup; tertutup
+side|n|sisi
+sign|n,v|tanda; menandatangani
+silver|n,adj|perak
+simple|adj|sederhana
+since|prep,conj|sejak; karena
+singing|n|menyanyi
+single|adj,n|tunggal; lajang
+sir|n|tuan
+site|n|situs; lokasi
+size|n|ukuran
+ski|v,adj,n|bermain ski; ski
+skiing|n|ski
+skin|n|kulit
+sky|n|langit
+sleep|n|tidur
+slowly|adv|perlahan
+smartphone|n|ponsel pintar
+smell|v,n|mencium; bau
+smile|v,n|tersenyum; senyuman
+smoke|n,v|asap; merokok
+smoking|n|merokok
+soap|n|sabun
+soccer|n|sepak bola
+social|adj|sosial
+society|n|masyarakat
+sock|n|kaus kaki
+soft|adj|lembut
+soldier|n|prajurit
+solution|n|solusi
+solve|v|memecahkan
+somewhere|adv,pron|di suatu tempat
+sort|n|jenis
+source|n|sumber
+speaker|n|pembicara; speaker
+specific|adj|khusus, spesifik
+speech|n|pidato; ucapan
+speed|n|kecepatan
+spider|n|laba-laba
+spoon|n|sendok
+square|adj,n|persegi; alun-alun
+stage|n|panggung; tahap
+stair|n|anak tangga
+stamp|n|prangko; stempel
+star|v|dibintangi; berperan utama
+start|n|awal
+state|n|negara bagian; keadaan
+stay|n|masa tinggal
+steal|v|mencuri
+step|n|langkah
+stomach|n|perut; lambung
+stone|n|batu
+store|n|toko; persediaan
+storm|n|badai
+straight|adv,adj|lurus
+strange|adj|aneh
+strategy|n|strategi
+stress|n,v|stres; menekankan
+structure|n|struktur
+stupid|adj|bodoh
+succeed|v|berhasil
+successful|adj|sukses
+such|det,pron|seperti itu
+suddenly|adv|tiba-tiba
+suggest|v|menyarankan
+suggestion|n|saran
+suit|n|setelan jas
+support|v,n|mendukung; dukungan
+suppose|v|mengira
+sure|adv|tentu
+surprise|n,v|kejutan; mengejutkan
+surprised|adj|terkejut
+surprising|adj|mengejutkan
+survey|n|survei
+sweet|adj,n|manis; permen
+symbol|n|simbol
+system|n|sistem
+tablet|n|tablet
+talk|n|pembicaraan; ceramah
+target|n|target, sasaran
+task|n|tugas
+taste|n,v|rasa; mencicipi
+teaching|n|pengajaran
+technology|n|teknologi
+teenage|adj|remaja
+temperature|n|suhu
+term|n|istilah; semester
+text|v|mengirim pesan teks
+themselves|pron|diri mereka sendiri
+thick|adj|tebal
+thief|n|pencuri
+thin|adj|tipis; kurus
+thinking|n|pemikiran
+third|n|sepertiga
+thought|n|pikiran
+throw|v|melempar
+tidy|adj,v|rapi; merapikan
+tie|v,n|mengikat; dasi
+tip|n|tip; saran
+tool|n|alat
+top|n,adj|puncak; teratas
+touch|v|menyentuh
+tour|n|tur
+tourism|n|pariwisata
+towards|prep|menuju
+towel|n|handuk
+tower|n|menara
+toy|n,adj|mainan
+track|n|jalur; lagu
+tradition|n|tradisi
+traditional|adj|tradisional
+train|v|melatih
+trainer|n|pelatih
+training|n|pelatihan
+transport|n|transportasi
+traveller|n|pelancong
+trouble|n|masalah, kesulitan
+truck|n|truk
+twin|n,adj|kembar
+typical|adj|khas, tipikal
+underground|adj,adv|bawah tanah
+understanding|n|pemahaman
+unfortunately|adv|sayangnya
+unhappy|adj|tidak bahagia
+uniform|n|seragam
+unit|n|unit; satuan
+united|adj|bersatu
+unusual|adj|tidak biasa
+upstairs|adj|di lantai atas
+use|n|penggunaan
+used to|modal|dulu biasa
+user|n|pengguna
+usual|adj|biasa
+valley|n|lembah
+van|n|van
+variety|n|keragaman
+vehicle|n|kendaraan
+view|n|pemandangan; pendapat
+virus|n|virus
+voice|n|suara
+wait|n|penantian
+war|n|perang
+wash|n|cucian; mencuci
+washing|n|cucian
+wave|n|ombak; gelombang
+weak|adj|lemah
+web|n|web; jaring
+wedding|n|pernikahan
+weight|n|berat
+welcome|n|sambutan
+wet|adj|basah
+wheel|n|roda
+while|conj|sementara
+whole|adj|seluruh
+whose|det,pron|milik siapa
+wide|adj|lebar
+wild|adj|liar
+wind|n|angin
+winner|n|pemenang
+wish|v,n|berharap; harapan
+wood|n|kayu
+wooden|adj|terbuat dari kayu
+working|adj|yang bekerja
+worried|adj|khawatir
+worry|v|khawatir
+worse|adj|lebih buruk
+worst|adj|terburuk
+wow|excl|wow
+yet|adv|belum; namun
+yours|pron|milikmu
+zero|num|nol
+#B1
+absolutely|adv|sepenuhnya, mutlak
+academic|adj|akademik
+access|n,v|akses; mengakses
+accommodation|n|akomodasi
+account|n|akun; rekening
+achievement|n|pencapaian
+act|n|tindakan; babak
+ad|n|iklan
+addition|n|penambahan
+admire|v|mengagumi
+admit|v|mengakui
+advanced|adj|lanjutan, maju
+advise|v|menyarankan
+afford|v|mampu membeli
+age|v|menua
+aged|adj|berusia
+agent|n|agen
+agreement|n|persetujuan
+ahead|adv|di depan
+aim|v,n|bertujuan; tujuan
+alarm|n|alarm
+album|n|album
+alcohol|n|alkohol
+alcoholic|adj|beralkohol
+alternative|adj|alternatif
+amazed|adj|takjub
+ambition|n|ambisi
+ambitious|adj|ambisius
+analyse|v|menganalisis
+analysis|n|analisis
+announce|v|mengumumkan
+announcement|n|pengumuman
+annoy|v|mengganggu
+annoyed|adj|kesal
+annoying|adj|menjengkelkan
+apart|adv|terpisah
+apologize|v|meminta maaf
+application|n|lamaran; aplikasi
+appointment|n|janji temu
+appreciate|v|menghargai
+approximately|adv|kira-kira
+arrest|v,n|menangkap; penangkapan
+arrival|n|kedatangan
+assignment|n|tugas
+assist|v|membantu
+atmosphere|n|suasana; atmosfer
+attach|v|melampirkan
+attitude|n|sikap
+attract|v|menarik
+attraction|n|daya tarik
+authority|n|otoritas
+average|v|rata-rata
+award|v|menganugerahkan
+aware|adj|sadar
+backwards|adv|ke belakang
+bake|v|memanggang
+balance|n,v|keseimbangan; menyeimbangkan
+ban|v,n|melarang; larangan
+bank|n|tepi sungai
+base|n,v|dasar; mendasarkan
+basic|adj|dasar
+basis|n|dasar
+battery|n|baterai
+battle|n|pertempuran
+beauty|n|keindahan
+bee|n|lebah
+belief|n|keyakinan
+bell|n|lonceng
+bend|v,n|membengkokkan; tikungan
+benefit|v|mendapat manfaat
+better|n|yang lebih baik
+bite|v,n|menggigit; gigitan
+block|n,v|blok; menghalangi
+board|v|naik (pesawat)
+bomb|n,v|bom; mengebom
+border|n|perbatasan
+bother|v|mengganggu
+branch|n|cabang
+brand|n,v|merek
+brave|adj|berani
+breath|n|napas
+breathe|v|bernapas
+breathing|n|pernapasan
+bride|n|pengantin perempuan
+bubble|n|gelembung
+bury|v|mengubur
+by|adv|lewat
+calm|adj,v,n|tenang; menenangkan; ketenangan
+campaign|n,v|kampanye
+campus|n|kampus
+candidate|n|kandidat
+cap|n|topi; tutup
+captain|n|kapten
+careless|adj|ceroboh
+category|n|kategori
+ceiling|n|langit-langit
+celebration|n|perayaan
+central|adj|pusat
+centre|v|memusatkan
+ceremony|n|upacara
+chain|n|rantai
+challenge|n|tantangan
+champion|n|juara
+channel|n|saluran
+chapter|n|bab
+charge|n,v|biaya; menagih
+cheap|adv|murah
+cheat|v,n|berbuat curang; penipu
+cheerful|adj|ceria
+chemical|adj,n|kimia; bahan kimia
+chest|n|dada; peti
+childhood|n|masa kecil
+claim|v,n|mengklaim; klaim
+clause|n|klausa
+clear|v|membersihkan
+click|v,n|mengklik; klik
+client|n|klien
+climb|n|pendakian
+close|adv|dekat
+cloth|n|kain
+clue|n|petunjuk
+coach|v|melatih
+coal|n|batu bara
+coin|n|koin
+collection|n|koleksi
+coloured|adj|berwarna
+combine|v|menggabungkan
+comment|v|berkomentar
+commercial|adj,n|komersial; iklan
+commit|v|melakukan; berkomitmen
+communication|n|komunikasi
+comparison|n|perbandingan
+competitor|n|pesaing
+competitive|adj|kompetitif
+complaint|n|keluhan
+complex|adj|rumit
+concentrate|v|berkonsentrasi
+conclude|v|menyimpulkan
+conclusion|n|kesimpulan
+confident|adj|percaya diri
+confirm|v|memastikan; mengonfirmasi
+confuse|v|membingungkan
+confused|adj|bingung
+connection|n|hubungan; koneksi
+consequence|n|akibat
+consist|v|terdiri dari
+consume|v|mengonsumsi
+consumer|n|konsumen
+contact|n,v|kontak; menghubungi
+container|n|wadah
+content|n|isi, konten
+continuous|adj|terus-menerus
+contrast|n,v|kontras; membandingkan
+convenient|adj|praktis, nyaman
+convince|v|meyakinkan
+cool|v|mendinginkan
+costume|n|kostum
+cottage|n|pondok
+cotton|n|kapas
+count|n|hitungan
+countryside|n|pedesaan
+court|n|pengadilan; lapangan
+cover|n|sampul; penutup
+covered|adj|tertutup
+cream|adj|berwarna krem
+criminal|adj|kriminal
+cruel|adj|kejam
+cultural|adj|budaya
+currency|n|mata uang
+current|adj|saat ini
+currently|adv|saat ini
+curtain|n|tirai
+custom|n|adat, kebiasaan
+cut|n|potongan
+daily|adv|setiap hari
+damage|n,v|kerusakan; merusak
+deal|n|kesepakatan
+decade|n|dasawarsa
+decorate|v|menghias
+deep|adv|dalam-dalam
+define|v|mendefinisikan
+definite|adj|pasti
+definition|n|definisi
+deliver|v|mengantarkan
+departure|n|keberangkatan
+despite|prep|meskipun
+destination|n|tujuan
+determine|v|menentukan
+determined|adj|bertekad
+development|n|perkembangan
+diagram|n|diagram
+diamond|n|berlian
+difficulty|n|kesulitan
+direct|v,adv|mengarahkan; langsung
+directly|adv|secara langsung
+dirt|n|kotoran
+disadvantage|n|kerugian
+disappointed|adj|kecewa
+disappointing|adj|mengecewakan
+discount|n|diskon
+dislike|v,n|tidak suka; ketidaksukaan
+divide|v|membagi
+documentary|n|film dokumenter
+donate|v|menyumbang
+double|adv|dua kali lipat
+doubt|n,v|keraguan; meragukan
+dressed|adj|berpakaian
+drop|n|tetesan; penurunan
+drum|n|drum
+drunk|adj|mabuk
+due|adj|jatuh tempo
+dust|n|debu
+duty|n|tugas, kewajiban
+earthquake|n|gempa bumi
+eastern|adj|timur
+economic|adj|ekonomi
+economy|n|perekonomian
+edge|n|tepi
+editor|n|editor
+educate|v|mendidik
+educated|adj|terdidik
+educational|adj|bersifat mendidik
+effective|adj|efektif
+effectively|adv|secara efektif
+effort|n|usaha
+election|n|pemilihan umum
+element|n|unsur
+embarrassed|adj|malu
+embarrassing|adj|memalukan
+emergency|n|keadaan darurat
+emotion|n|emosi
+employment|n|pekerjaan; ketenagakerjaan
+empty|v|mengosongkan
+encourage|v|mendorong
+enemy|n|musuh
+engaged|adj|bertunangan; sibuk
+engineering|n|teknik
+entertain|v|menghibur
+entertainment|n|hiburan
+entrance|n|pintu masuk
+entry|n|masuk; entri
+environmental|adj|lingkungan
+episode|n|episode
+equal|adj,v|sama; menyamai
+equally|adv|sama rata
+escape|v,n|melarikan diri; pelarian
+essential|adj|penting sekali
+eventually|adv|akhirnya
+examine|v|memeriksa
+except|conj|kecuali
+exchange|n,v|pertukaran; menukar
+excitement|n|kegembiraan
+exhibition|n|pameran
+expand|v|memperluas
+expected|adj|diharapkan
+expedition|n|ekspedisi
+experience|v|mengalami
+experienced|adj|berpengalaman
+experiment|v|bereksperimen
+explode|v|meledak
+explore|v|menjelajahi
+explosion|n|ledakan
+export|n,v|ekspor; mengekspor
+extra|n,adv|tambahan; ekstra
+face|v|menghadapi
+fairly|adv|cukup; adil
+familiar|adj|akrab, dikenal
+fancy|v,adj|menyukai; mewah
+far|adj|jauh
+fascinating|adj|memukau
+fashionable|adj|modis
+fasten|v|mengencangkan
+favour|n|bantuan
+fear|v|takut
+feature|v|menampilkan
+fence|n|pagar
+fighting|n|perkelahian
+file|n|berkas
+financial|adj|keuangan
+fire|v|menembak; memecat
+fitness|n|kebugaran
+fixed|adj|tetap
+flag|n|bendera
+flood|n,v|banjir; membanjiri
+flour|n|tepung
+flow|v,n|mengalir; aliran
+fold|v|melipat
+folk|n,adj|rakyat; tradisional
+following|n|pengikut; yang berikut
+force|n,v|kekuatan; memaksa
+forever|adv|selamanya
+frame|n,v|bingkai; membingkai
+freeze|v|membeku
+frequently|adv|sering
+friendship|n|persahabatan
+frighten|v|menakuti
+frightened|adj|ketakutan
+frightening|adj|menakutkan
+frozen|adj|beku
+fry|v|menggoreng
+fuel|n|bahan bakar
+function|n|fungsi
+fur|n|bulu
+further|adv|lebih jauh
+garage|n|garasi
+gather|v|mengumpulkan
+generally|adv|umumnya
+generation|n|generasi
+generous|adj|dermawan
+gentle|adj|lembut
+gentleman|n|pria terhormat
+ghost|n|hantu
+giant|adj,n|raksasa
+glad|adj|senang
+global|adj|global
+glove|n|sarung tangan
+go|n|giliran; percobaan
+goods|n|barang
+grade|n|nilai; tingkat
+graduate|n,v|lulusan; lulus
+grain|n|biji-bijian
+grateful|adj|bersyukur
+growth|n|pertumbuhan
+guard|n,v|penjaga; menjaga
+guilty|adj|bersalah
+hand|v|menyerahkan
+hang|v|menggantung
+happiness|n|kebahagiaan
+hardly|adv|hampir tidak
+hate|n|kebencian
+head|v|menuju; memimpin
+headline|n|berita utama
+heating|n|pemanas
+heavily|adv|dengan berat; deras
+helicopter|n|helikopter
+highlight|v,n|menyoroti; sorotan
+highly|adv|sangat
+hire|v|menyewa; merekrut
+historic|adj|bersejarah
+historical|adj|historis
+honest|adj|jujur
+horrible|adj|mengerikan
+horror|n|kengerian
+host|n|tuan rumah; pembawa acara
+hunt|v|berburu
+hurricane|n|badai topan
+hurry|n,v|ketergesaan; bergegas
+identity|n|identitas
+ignore|v|mengabaikan
+illegal|adj|ilegal
+imaginary|adj|khayalan
+immediate|adj|segera
+immigrant|n|imigran
+impact|n,v|dampak; memengaruhi
+import|n,v|impor; mengimpor
+importance|n|pentingnya
+impression|n|kesan
+impressive|adj|mengesankan
+improvement|n|perbaikan
+incredibly|adv|luar biasa
+indeed|adv|memang
+indicate|v|menunjukkan
+indirect|adj|tidak langsung
+indoor|adj|dalam ruangan
+indoors|adv|di dalam ruangan
+influence|n,v|pengaruh; memengaruhi
+ingredient|n|bahan
+injure|v|melukai
+injured|adj|terluka
+innocent|adj|tidak bersalah
+intelligence|n|kecerdasan
+intend|v|bermaksud
+intention|n|niat
+invest|v|berinvestasi
+investigate|v|menyelidiki
+involved|adj|terlibat
+iron|n,v|besi; menyetrika
+issue|n|isu
+IT|n|teknologi informasi
+journal|n|jurnal
+judge|n,v|hakim; menghakimi
+keen|adj|antusias
+key|v|mengetik
+keyboard|n|papan ketik
+kick|v,n|menendang; tendangan
+killing|n|pembunuhan
+kind|adj|baik hati
+kiss|v,n|mencium; ciuman
+knock|n|ketukan
+label|n,v|label; melabeli
+laboratory|n|laboratorium
+lack|n,v|kekurangan; kurang
+latest|adj|terbaru
+lay|v|meletakkan
+layer|n|lapisan
+lead|n|posisi unggul; petunjuk
+leading|adj|terkemuka
+leaf|n|daun
+leather|n|kulit (bahan)
+legal|adj|legal, hukum
+leisure|n|waktu luang
+length|n|panjang
+level|adj|rata
+lie|v,n|berbohong; kebohongan
+like|n|hal yang disukai
+limit|n,v|batas; membatasi
+lip|n|bibir
+liquid|n,adj|cairan
+literature|n|sastra
+live|adj,adv|langsung (siaran)
+living|adj,n|hidup; mata pencaharian
+local|n|penduduk setempat
+locate|v|menemukan lokasi
+located|adj|berlokasi
+location|n|lokasi
+lonely|adj|kesepian
+loss|n|kehilangan; kerugian
+luxury|n|kemewahan
+mad|adj|gila; marah
+magic|n,adj|sihir; ajaib
+mainly|adv|terutama
+mall|n|pusat perbelanjaan
+management|n|manajemen
+market|v|memasarkan
+marketing|n|pemasaran
+marriage|n|pernikahan
+meanwhile|adv|sementara itu
+measure|v,n|mengukur; ukuran
+medium|adj|sedang
+mental|adj|mental
+mention|n|penyebutan
+mess|n|kekacauan
+mild|adj|ringan, lembut
+mine|n|tambang
+mix|v,n|mencampur; campuran
+mixture|n|campuran
+mood|n|suasana hati
+move|n|gerakan; langkah
+mud|n|lumpur
+murder|n,v|pembunuhan; membunuh
+muscle|n|otot
+musical|n|drama musikal
+mystery|n|misteri
+nail|n|paku; kuku
+narrative|n,adj|narasi; naratif
+nation|n|bangsa
+native|adj,n|asli; penduduk asli
+naturally|adv|secara alami
+necessarily|adv|tentu
+need|modal|perlu
+needle|n|jarum
+neighbourhood|n|lingkungan sekitar
+neither|adv|juga tidak
+net|n|jaring; bersih
+next|n|yang berikutnya
+nor|conj,adv|maupun tidak
+normal|n|keadaan normal
+northern|adj|utara
+note|v|mencatat
+now|conj|sekarang setelah
+nuclear|adj|nuklir
+obvious|adj|jelas
+obviously|adv|tentu saja
+occasion|n|kesempatan; peristiwa
+occur|v|terjadi
+odd|adj|aneh; ganjil
+official|adj|resmi
+old-fashioned|adj|kuno, ketinggalan zaman
+once|conj|begitu
+operation|n|operasi
+organized|adj|terorganisasi
+organizer|n|penyelenggara
+original|n|aslinya
+originally|adv|awalnya
+ought|modal|seharusnya
+ours|pron|milik kami
+outdoor|adj|luar ruangan
+outdoors|adv|di luar ruangan
+pack|n|bungkusan; paket
+package|n|paket
+painful|adj|menyakitkan
+pale|adj|pucat
+pan|n|wajan, panci
+participate|v|berpartisipasi
+particularly|adv|terutama
+pass|n|izin; operan
+passion|n|gairah
+path|n|jalan setapak
+payment|n|pembayaran
+peaceful|adj|damai
+percentage|n|persentase
+perfectly|adv|dengan sempurna
+performance|n|pertunjukan; kinerja
+personally|adv|secara pribadi
+persuade|v|membujuk
+photographer|n|fotografer
+photography|n|fotografi
+pin|n,v|peniti; menyematkan
+pipe|n|pipa
+place|v|menempatkan
+planning|n|perencanaan
+pleasant|adj|menyenangkan
+pleasure|n|kesenangan
+plenty|pron|banyak
+plot|n|alur; petak tanah
+plus|prep|ditambah
+poem|n|puisi
+poet|n|penyair
+poetry|n|puisi, sajak
+point|v|menunjuk
+poison|n,v|racun; meracuni
+poisonous|adj|beracun
+policy|n|kebijakan
+political|adj|politik
+politician|n|politikus
+politics|n|politik
+port|n|pelabuhan
+portrait|n|potret
+possibly|adv|mungkin saja
+pot|n|periuk, pot
+pour|v|menuang
+poverty|n|kemiskinan
+powder|n|bubuk
+powerful|adj|kuat, berpengaruh
+practical|adj|praktis
+pray|v|berdoa
+prayer|n|doa
+prediction|n|prediksi
+prepared|adj|siap
+presentation|n|presentasi
+press|n,v|pers; menekan
+pressure|n|tekanan
+pretend|v|berpura-pura
+previous|adj|sebelumnya
+previously|adv|sebelumnya
+priest|n|pastor, imam
+primary|adj|utama; dasar
+prince|n|pangeran
+princess|n|putri
+printing|n|pencetakan
+prisoner|n|tahanan
+private|adj|pribadi
+producer|n|produser
+production|n|produksi
+profession|n|profesi
+profit|n|keuntungan
+program|v|memprogram
+promote|v|mempromosikan
+proper|adj|layak, benar
+properly|adv|dengan benar
+property|n|properti; milik
+protest|n,v|protes; memprotes
+proud|adj|bangga
+prove|v|membuktikan
+pull|n|tarikan
+punish|v|menghukum
+punishment|n|hukuman
+push|n|dorongan
+qualification|n|kualifikasi
+qualified|adj|berkualifikasi
+qualify|v|memenuhi syarat
+queue|n,v|antrean; mengantre
+quit|v|berhenti
+quotation|n|kutipan
+quote|v,n|mengutip; kutipan
+race|n|ras
+racing|n|balapan
+range|n|rentang
+rare|adj|langka
+rarely|adv|jarang
+reaction|n|reaksi
+reality|n|kenyataan
+receipt|n|kuitansi
+recommendation|n|rekomendasi
+reference|n|referensi
+reflect|v|mencerminkan; merenung
+regularly|adv|secara teratur
+reject|v|menolak
+relate|v|menghubungkan
+related|adj|terkait
+relation|n|hubungan
+relative|adj,n|relatif; kerabat
+relaxed|adj|santai
+relaxing|adj|menenangkan
+release|v,n|melepaskan; rilis
+reliable|adj|andal
+religion|n|agama
+religious|adj|religius
+remain|v|tetap; tinggal
+remind|v|mengingatkan
+remote|adj|terpencil; jarak jauh
+rent|n,v|sewa; menyewa
+repair|n|perbaikan
+repeat|n|pengulangan
+repeated|adj|berulang
+represent|v|mewakili
+request|v|meminta
+require|v|memerlukan
+reservation|n|reservasi
+resource|n|sumber daya
+respect|n,v|rasa hormat; menghormati
+responsibility|n|tanggung jawab
+responsible|adj|bertanggung jawab
+result|v|berakibat
+retire|v|pensiun
+retired|adj|pensiunan
+revise|v|merevisi; mengulang belajar
+ring|n|dering; panggilan
+rise|n|kenaikan
+risk|n,v|risiko; mempertaruhkan
+robot|n|robot
+roll|v,n|menggulung; gulungan
+romantic|adj|romantis
+rope|n|tali
+rough|adj|kasar
+row|n|baris
+royal|adj|kerajaan
+rugby|n|rugbi
+rule|v|memerintah
+safety|n|keselamatan
+sail|n|layar
+sailor|n|pelaut
+sample|n|contoh
+sand|n|pasir
+scan|v|memindai
+scientific|adj|ilmiah
+script|n|naskah
+sculpture|n|patung
+secondary|adj|sekunder; menengah
+security|n|keamanan
+seed|n|biji
+sensible|adj|masuk akal, bijak
+separate|v|memisahkan
+seriously|adv|dengan serius
+servant|n|pelayan
+set|v|meletakkan; mengatur
+set|n|set; kumpulan
+setting|n|latar; pengaturan
+sex|n|jenis kelamin; seks
+sexual|adj|seksual
+shake|n|goncangan
+share|n|bagian; saham
+sharp|adj|tajam
+shelf|n|rak
+shell|n|cangkang
+shift|n|pergeseran; giliran kerja
+shine|v|bersinar
+shiny|adj|mengilap
+shoot|v|menembak
+shy|adj|pemalu
+sight|n|penglihatan; pemandangan
+signal|n,v|sinyal; memberi isyarat
+silent|adj|diam, hening
+silly|adj|konyol
+similarity|n|kemiripan
+similarly|adv|demikian pula
+simply|adv|sekadar; dengan sederhana
+since|adv|sejak itu
+sink|v|tenggelam
+slice|n,v|irisan; mengiris
+slightly|adv|sedikit
+slow|v|memperlambat
+smart|adj|pintar; rapi
+smooth|adj|halus, mulus
+software|n|perangkat lunak
+soil|n|tanah
+solid|adj,n|padat; zat padat
+sort|v|menyortir
+southern|adj|selatan
+specifically|adv|secara khusus
+spending|n|pengeluaran
+spicy|adj|pedas
+spirit|n|semangat; roh
+spoken|adj|lisan
+spot|n|bintik; tempat
+spread|v|menyebar; mengoleskan
+spring|v|melompat
+stadium|n|stadion
+staff|n|staf
+standard|n,adj|standar
+state|adj,v|milik negara; menyatakan
+statistic|n|statistik
+statue|n|patung
+stick|v|menempel; menancapkan
+stick|n|tongkat
+still|adj|diam, tenang
+store|v|menyimpan
+stranger|n|orang asing
+strength|n|kekuatan
+string|n|tali; senar
+strongly|adv|dengan kuat
+studio|n|studio
+stuff|n|barang
+substance|n|zat
+successfully|adv|dengan sukses
+sudden|adj|mendadak
+suffer|v|menderita
+suit|v|cocok
+suitable|adj|cocok, sesuai
+summarize|v|merangkum
+summary|n|ringkasan
+supply|n,v|persediaan; memasok
+supporter|n|pendukung
+surely|adv|pasti
+surface|n|permukaan
+survive|v|bertahan hidup
+swim|n|berenang
+switch|v|beralih; menekan sakelar
+symptom|n|gejala
+tail|n|ekor
+talent|n|bakat
+talented|adj|berbakat
+tape|n|pita; selotip
+tax|n,v|pajak; mengenai pajak
+technical|adj|teknis
+technique|n|teknik
+tend|v|cenderung
+tent|n|tenda
+that|adv|sebegitu
+theirs|pron|milik mereka
+theme|n|tema
+theory|n|teori
+therefore|adv|oleh karena itu
+this|adv|sebegini
+though|conj,adv|meskipun; namun
+throat|n|tenggorokan
+throughout|prep,adv|sepanjang
+tight|adj|ketat
+till|conj,prep|sampai
+tin|n|timah; kaleng
+tiny|adj|sangat kecil
+tip|v|memberi tip; memiringkan
+toe|n|jari kaki
+tongue|n|lidah
+total|adj,n|total; jumlah
+totally|adv|sepenuhnya
+touch|n|sentuhan
+tour|v|melakukan tur
+trade|n,v|perdagangan; berdagang
+translate|v|menerjemahkan
+translation|n|terjemahan
+transport|v|mengangkut
+treat|v|memperlakukan; mengobati
+treatment|n|perawatan; perlakuan
+trend|n|tren
+trick|n,v|trik; menipu
+truth|n|kebenaran
+tube|n|tabung
+type|v|mengetik
+typically|adv|biasanya
+tyre|n|ban
+ugly|adj|jelek
+unable|adj|tidak mampu
+uncomfortable|adj|tidak nyaman
+underwear|n|pakaian dalam
+unemployed|adj|menganggur
+unemployment|n|pengangguran
+unfair|adj|tidak adil
+union|n|serikat
+unless|conj|kecuali jika
+unlike|prep|tidak seperti
+unlikely|adj|tidak mungkin
+unnecessary|adj|tidak perlu
+unpleasant|adj|tidak menyenangkan
+update|v,n|memperbarui; pembaruan
+upon|prep|di atas
+upset|adj,v|kesal; mengganggu
+used|adj|bekas
+used|adj|terbiasa
+valuable|adj|berharga
+value|n|nilai
+various|adj|beragam
+version|n|versi
+victim|n|korban
+view|v|melihat; menonton
+viewer|n|penonton
+violent|adj|kekerasan; ganas
+volunteer|n,v|sukarelawan; menjadi sukarelawan
+vote|n,v|suara; memilih
+warm|v|menghangatkan
+warn|v|memperingatkan
+warning|n|peringatan
+waste|n,v,adj|limbah; menyia-nyiakan; terbuang
+water|v|menyiram
+wave|v|melambaikan
+weapon|n|senjata
+weigh|v|menimbang
+western|adj|barat
+whatever|det,pron|apa pun
+whenever|conj|kapan pun
+whether|conj|apakah
+while|n|sebentar
+whole|n|keseluruhan
+will|n|kehendak; wasiat
+win|n|kemenangan
+wing|n|sayap
+within|prep|dalam
+wonder|v,n|bertanya-tanya; keajaiban
+wool|n|wol
+worldwide|adj,adv|di seluruh dunia
+worry|n|kekhawatiran
+worse|adv|lebih buruk
+worst|adv|paling buruk
+worth|adj|bernilai
+written|adj|tertulis
+wrong|adv|dengan salah
+yard|n|halaman; yard
+young|n|anak-anak (hewan)
+youth|n|pemuda; masa muda
+#B2
+abandon|v|meninggalkan
+absolute|adj|mutlak
+academic|n|akademisi
+acceptable|adj|dapat diterima
+accompany|v|menemani
+account|v|menjelaskan
+accurate|adj|akurat
+accuse|v|menuduh
+acknowledge|v|mengakui
+acquire|v|memperoleh
+actual|adj|sebenarnya
+adapt|v|menyesuaikan
+additional|adj|tambahan
+address|v|menangani; menyapa
+administration|n|administrasi
+adopt|v|mengadopsi
+advance|n,v,adj|kemajuan; maju
+affair|n|urusan
+afterwards|adv|setelah itu
+agency|n|badan, agensi
+agenda|n|agenda
+aggressive|adj|agresif
+aid|n,v|bantuan; membantu
+aircraft|n|pesawat terbang
+alarm|v|mengkhawatirkan
+alter|v|mengubah
+amount|v|berjumlah
+anger|n|kemarahan
+angle|n|sudut
+anniversary|n|hari jadi
+annual|adj|tahunan
+anxious|adj|cemas
+apparent|adj|tampak jelas
+apparently|adv|rupanya
+appeal|n,v|daya tarik; banding
+approach|n,v|pendekatan; mendekati
+appropriate|adj|sesuai
+approval|n|persetujuan
+approve|v|menyetujui
+arise|v|timbul
+armed|adj|bersenjata
+arms|n|senjata
+artificial|adj|buatan
+artistic|adj|artistik
+ashamed|adj|malu
+aspect|n|aspek
+assess|v|menilai
+assessment|n|penilaian
+associate|v|mengaitkan
+associated|adj|terkait
+association|n|asosiasi
+assume|v|menganggap
+attempt|n,v|percobaan; mencoba
+back|v|mendukung; mundur
+bacteria|n|bakteri
+bar|v|melarang
+barrier|n|penghalang
+basically|adv|pada dasarnya
+battle|v|bertempur
+bear|v|menanggung
+beat|n|ketukan; irama
+beg|v|memohon
+being|n|makhluk; keberadaan
+bent|adj|bengkok
+bet|v,n|bertaruh; taruhan
+beyond|prep,adv|di luar
+bill|v|menagih
+bitter|adj|pahit
+blame|v,n|menyalahkan; kesalahan
+blind|adj|buta
+bond|n|ikatan
+border|v|berbatasan
+breast|n|dada; payudara
+brief|adj|singkat
+broad|adj|luas
+broadcast|v,n|menyiarkan; siaran
+budget|n|anggaran
+bullet|n|peluru
+bunch|n|ikat; kelompok
+burn|n|luka bakar
+bush|n|semak
+but|prep|kecuali
+cable|n|kabel
+calculate|v|menghitung
+cancel|v|membatalkan
+cancer|n|kanker
+capable|adj|mampu
+capacity|n|kapasitas
+capture|v,n|menangkap; penangkapan
+cast|n,v|pemeran; melemparkan
+catch|n|tangkapan; kait
+cell|n|sel
+chain|v|merantai
+chair|v|memimpin rapat
+chairman|n|ketua
+challenge|v|menantang
+characteristic|n,adj|ciri; khas
+chart|v|memetakan
+chief|adj,n|utama; kepala
+circumstance|n|keadaan
+cite|v|mengutip
+citizen|n|warga negara
+civil|adj|sipil
+classic|adj,n|klasik
+close|n|akhir
+closely|adv|dengan dekat
+collapse|v,n|runtuh; keruntuhan
+combination|n|kombinasi
+comfort|n,v|kenyamanan; menghibur
+command|n,v|perintah; memerintahkan
+commission|n,v|komisi; menugaskan
+commitment|n|komitmen
+committee|n|komite
+commonly|adv|umumnya
+complex|n|kompleks
+complicated|adj|rumit
+component|n|komponen
+concentration|n|konsentrasi
+concept|n|konsep
+concern|n,v|kekhawatiran; mengkhawatirkan
+concerned|adj|khawatir
+conduct|v,n|melakukan; perilaku
+confidence|n|kepercayaan diri
+conflict|n,v|konflik; bertentangan
+confusing|adj|membingungkan
+conscious|adj|sadar
+conservative|adj,n|konservatif
+consideration|n|pertimbangan
+consistent|adj|konsisten
+constant|adj|konstan
+constantly|adv|terus-menerus
+construct|v|membangun
+construction|n|konstruksi
+contemporary|adj|kontemporer
+contest|n,v|kontes; memperebutkan
+contract|n,v|kontrak; menyusut
+contribute|v|berkontribusi
+contribution|n|kontribusi
+convert|v|mengubah
+convinced|adj|yakin
+core|n,adj|inti
+corporate|adj|korporat
+council|n|dewan
+county|n|kabupaten
+courage|n|keberanian
+crash|n,v|tabrakan; menabrak
+creation|n|penciptaan
+creature|n|makhluk
+credit|v|mengkreditkan
+crew|n|awak
+crisis|n|krisis
+criterion|n|kriteria
+critic|n|kritikus
+critical|adj|kritis
+criticism|n|kritik
+criticize|v|mengkritik
+crop|n|tanaman panen
+crucial|adj|krusial
+cry|n|tangisan; teriakan
+cure|v,n|menyembuhkan; obat
+current|n|arus
+curve|n,v|kurva; melengkung
+curved|adj|melengkung
+date|v|berkencan; memberi tanggal
+debate|n,v|debat; memperdebatkan
+debt|n|utang
+decent|adj|layak
+declare|v|menyatakan
+decline|v,n|menolak; penurunan
+decoration|n|dekorasi
+decrease|v,n|menurun; penurunan
+deeply|adv|dengan dalam
+defeat|v,n|mengalahkan; kekalahan
+defence|n|pertahanan
+defend|v|membela
+delay|v,n|menunda; penundaan
+deliberate|adj|disengaja
+deliberately|adv|dengan sengaja
+delight|v,n|menyenangkan; kegembiraan
+delighted|adj|sangat senang
+delivery|n|pengiriman
+demand|n,v|permintaan; menuntut
+demonstrate|v|mendemonstrasikan
+deny|v|menyangkal
+depressed|adj|tertekan; murung
+depressing|adj|menyedihkan
+depth|n|kedalaman
+desert|v|meninggalkan
+deserve|v|pantas mendapatkan
+desire|n,v|keinginan; menginginkan
+desperate|adj|putus asa
+detail|v|merinci
+detailed|adj|terperinci
+detect|v|mendeteksi
+dig|v|menggali
+disc|n|cakram
+discipline|n|disiplin
+discount|v|memberi diskon
+dishonest|adj|tidak jujur
+dismiss|v|memecat; mengesampingkan
+display|v,n|menampilkan; tampilan
+distribute|v|mendistribusikan
+distribution|n|distribusi
+district|n|distrik
+divide|n|pembagian; jurang
+division|n|pembagian; divisi
+document|v|mendokumentasikan
+domestic|adj|domestik; rumah tangga
+dominate|v|mendominasi
+downwards|adv|ke bawah
+dozen|n,det|lusin
+draft|n,v|draf; menyusun draf
+drag|v|menyeret
+dramatic|adj|dramatis
+edit|v|menyunting
+edition|n|edisi
+efficient|adj|efisien
+elderly|adj|lanjut usia
+elect|v|memilih
+elsewhere|adv|di tempat lain
+emerge|v|muncul
+emotional|adj|emosional
+emphasis|n|penekanan
+emphasize|v|menekankan
+enable|v|memungkinkan
+encounter|v,n|bertemu; pertemuan
+engage|v|melibatkan
+enhance|v|meningkatkan
+enquiry|n|pertanyaan, penyelidikan
+ensure|v|memastikan
+enthusiasm|n|antusiasme
+enthusiastic|adj|antusias
+entire|adj|seluruh
+entirely|adv|sepenuhnya
+equal|n|setara
+establish|v|mendirikan
+estate|n|properti, perkebunan
+estimate|v,n|memperkirakan; perkiraan
+ethical|adj|etis
+evaluate|v|mengevaluasi
+even|adj|rata; genap
+evil|adj,n|jahat; kejahatan
+examination|n|ujian; pemeriksaan
+excuse|n,v|alasan; memaafkan
+executive|n,adj|eksekutif
+existence|n|keberadaan
+expectation|n|harapan
+expense|n|biaya
+exploration|n|eksplorasi
+expose|v|mengungkap
+extend|v|memperpanjang
+extent|n|sejauh mana
+external|adj|eksternal
+extraordinary|adj|luar biasa
+extreme|n|ekstrem
+facility|n|fasilitas
+failure|n|kegagalan
+faith|n|iman; kepercayaan
+fault|n|kesalahan
+favour|v|menyukai
+feather|n|bulu (burung)
+fee|n|biaya
+feed|n|pakan
+feedback|n|umpan balik
+feel|n|rasa
+fellow|adj|sesama
+figure|v|menyimpulkan
+file|v|mengarsipkan
+finance|n,v|keuangan; membiayai
+finding|n|temuan
+firm|n|perusahaan
+fix|n|perbaikan
+flame|n|api, nyala
+flash|n,v|kilatan; berkilat
+flexible|adj|fleksibel
+float|v|mengapung
+fold|n|lipatan
+folding|adj|lipat
+following|prep|setelah
+forgive|v|memaafkan
+former|adj|dahulu; mantan
+fortune|n|keberuntungan; kekayaan
+forward|adj|ke depan
+found|v|mendirikan
+free|v|membebaskan
+freedom|n|kebebasan
+frequency|n|frekuensi
+fuel|v|mengisi bahan bakar
+fully|adv|sepenuhnya
+function|v|berfungsi
+fund|n,v|dana; mendanai
+fundamental|adj|mendasar
+funding|n|pendanaan
+furthermore|adv|selain itu
+gain|v,n|memperoleh; keuntungan
+gang|n|geng
+generate|v|menghasilkan
+genre|n|genre
+govern|v|memerintah
+grab|v|menyambar
+grade|v|menilai
+gradually|adv|secara bertahap
+grand|adj|megah
+grant|v,n|memberikan; hibah
+guarantee|v,n|menjamin; jaminan
+handle|v,n|menangani; gagang
+harm|n,v|kerugian; merugikan
+harmful|adj|berbahaya
+hearing|n|pendengaran; sidang
+heaven|n|surga
+heel|n|tumit
+hell|n|neraka
+hesitate|v|ragu
+high|n|titik tertinggi
+hire|n|sewa
+hold|n|pegangan
+hollow|adj|berongga
+holy|adj|suci
+honour|n,v|kehormatan; menghormati
+host|v|menjadi tuan rumah
+house|v|menampung
+household|n|rumah tangga
+housing|n|perumahan
+humorous|adj|lucu
+humour|n|humor
+hunt|n|perburuan
+hunting|n|berburu
+hurt|n|rasa sakit
+ideal|n|cita-cita
+illustrate|v|mengilustrasikan
+illustration|n|ilustrasi
+imagination|n|imajinasi
+impatient|adj|tidak sabar
+imply|v|menyiratkan
+impose|v|memaksakan
+impress|v|mengesankan
+impressed|adj|terkesan
+inch|n|inci
+incident|n|kejadian
+income|n|pendapatan
+increasingly|adv|semakin
+industrial|adj|industri
+infection|n|infeksi
+inform|v|memberi tahu
+initial|adj|awal
+initially|adv|pada awalnya
+initiative|n|inisiatif
+inner|adj|dalam
+insight|n|wawasan
+insist|v|bersikeras
+inspire|v|menginspirasi
+install|v|memasang
+instance|n|contoh
+institute|n|institut
+institution|n|lembaga
+insurance|n|asuransi
+intended|adj|dimaksudkan
+intense|adj|intens
+internal|adj|internal
+interpret|v|menafsirkan
+interrupt|v|menyela
+investigation|n|penyelidikan
+investment|n|investasi
+issue|v|menerbitkan
+joy|n|sukacita
+judgement|n|penilaian
+junior|adj|junior
+justice|n|keadilan
+justify|v|membenarkan
+labour|n|tenaga kerja
+landscape|n|pemandangan
+largely|adv|sebagian besar
+latest|n|yang terbaru
+launch|v,n|meluncurkan; peluncuran
+leadership|n|kepemimpinan
+league|n|liga
+lean|v|bersandar
+leave|n|cuti
+level|v|meratakan
+licence|n|lisensi
+limited|adj|terbatas
+line|v|melapisi
+lively|adj|hidup, bersemangat
+load|n,v|muatan; memuat
+loan|n|pinjaman
+logical|adj|logis
+long-term|adj,adv|jangka panjang
+loose|adj|longgar
+lord|n|tuan; penguasa
+low|n|titik terendah
+lower|v|menurunkan
+lung|n|paru-paru
+maintain|v|memelihara
+majority|n|mayoritas
+make|n|merek
+map|v|memetakan
+mass|n,adj|massa
+massive|adj|sangat besar
+master|n,v|tuan; menguasai
+matching|adj|serasi
+material|adj|material
+maximum|adj,n|maksimum
+means|n|cara
+measurement|n|pengukuran
+medium|n|media; sarana
+melt|v|mencair
+military|adj,n|militer
+mineral|n|mineral
+minimum|adj,n|minimum
+minister|n|menteri
+minor|adj|kecil; di bawah umur
+minority|n|minoritas
+mission|n|misi
+mistake|v|salah mengira
+mixed|adj|campuran
+model|v|memodelkan
+modify|v|memodifikasi
+monitor|n,v|monitor; memantau
+moral|adj,n|moral
+motor|n,adj|motor
+mount|v|memasang; menaiki
+multiple|adj|berganda
+multiply|v|mengalikan
+mysterious|adj|misterius
+narrow|v|menyempit
+national|n|warga negara
+neat|adj|rapi
+negative|n|negatif
+nerve|n|saraf
+nevertheless|adv|meskipun begitu
+nightmare|n|mimpi buruk
+notion|n|gagasan
+numerous|adj|banyak
+obey|v|menaati
+object|v|keberatan
+objective|n,adj|tujuan; objektif
+obligation|n|kewajiban
+observation|n|pengamatan
+observe|v|mengamati
+obtain|v|memperoleh
+occasionally|adv|sesekali
+offence|n|pelanggaran
+offend|v|menyinggung
+offensive|adj|menyinggung
+official|n|pejabat
+opening|n|pembukaan
+operate|v|mengoperasikan
+opponent|n|lawan
+oppose|v|menentang
+opposed|adj|menentang
+opposition|n|oposisi; penentangan
+organ|n|organ
+origin|n|asal
+otherwise|adv|jika tidak
+outcome|n|hasil
+outer|adj|luar
+outline|n,v|garis besar; menguraikan
+overall|adj,adv|keseluruhan
+owe|v|berutang
+pace|n,v|kecepatan; berjalan mondar-mandir
+package|v|mengemas
+panel|n|panel
+parliament|n|parlemen
+participant|n|peserta
+partly|adv|sebagian
+passage|n|bagian teks; lorong
+patient|adj|sabar
+pension|n|pensiun
+permanent|adj|tetap, permanen
+permit|v,n|mengizinkan; izin
+perspective|n|sudut pandang
+phase|n|fase
+phenomenon|n|fenomena
+philosophy|n|filsafat
+pick|n|pilihan
+picture|v|membayangkan
+pile|n,v|tumpukan; menumpuk
+pitch|n|lapangan; nada
+plain|adj|polos; jelas
+plot|v|merencanakan; memetakan
+plus|adj,n,conj|positif; nilai tambah; dan
+pointed|adj|runcing
+popularity|n|popularitas
+pose|v|berpose; menimbulkan
+position|v|menempatkan
+positive|n|hal positif
+possess|v|memiliki
+potential|adj,n|potensial; potensi
+power|v|menggerakkan
+praise|n,v|pujian; memuji
+pregnant|adj|hamil
+preparation|n|persiapan
+presence|n|kehadiran
+preserve|v|melestarikan
+price|v|menetapkan harga
+prime|adj|utama
+principle|n|prinsip
+print|n|cetakan
+priority|n|prioritas
+privacy|n|privasi
+procedure|n|prosedur
+process|v|memproses
+produce|n|hasil bumi
+professional|n|profesional
+progress|v|maju
+project|v|memproyeksikan
+proof|n|bukti
+proposal|n|usulan
+propose|v|mengusulkan; melamar
+prospect|n|prospek
+protection|n|perlindungan
+psychologist|n|psikolog
+psychology|n|psikologi
+publication|n|publikasi
+pupil|n|murid
+purchase|n,v|pembelian; membeli
+pure|adj|murni
+pursue|v|mengejar
+range|v|berkisar
+rank|n,v|peringkat; menempati peringkat
+rapid|adj|cepat
+rapidly|adv|dengan cepat
+rate|v|menilai
+raw|adj|mentah
+reach|n|jangkauan
+realistic|adj|realistis
+reasonable|adj|masuk akal; wajar
+recall|v|mengingat
+recover|v|pulih
+reduction|n|pengurangan
+regard|v,n|menganggap; perhatian
+regional|adj|regional
+register|v,n|mendaftar; daftar
+regret|v,n|menyesal; penyesalan
+regulation|n|peraturan
+relatively|adv|relatif
+relevant|adj|relevan
+relief|n|kelegaan
+rely|v|bergantung
+remark|n,v|komentar; berkomentar
+representative|n,adj|perwakilan
+reputation|n|reputasi
+requirement|n|persyaratan
+rescue|v,n|menyelamatkan; penyelamatan
+reserve|n,v|cadangan; memesan
+resident|n,adj|penduduk
+resist|v|menahan; melawan
+resolve|v|menyelesaikan
+resort|n|tempat wisata
+retain|v|mempertahankan
+reveal|v|mengungkapkan
+revolution|n|revolusi
+reward|n,v|hadiah; menghargai
+rhythm|n|irama
+rid|v|membebaskan diri
+root|n|akar
+round|n|putaran
+routine|adj|rutin
+rub|v|menggosok
+rubber|n,adj|karet
+rural|adj|pedesaan
+rush|v,n|bergegas; ketergesaan
+sample|v|mencicipi; mengambil sampel
+satellite|n|satelit
+satisfied|adj|puas
+satisfy|v|memuaskan
+saving|n|penghematan; tabungan
+scale|n|skala; timbangan
+schedule|v|menjadwalkan
+scheme|n|rencana; skema
+scream|v,n|menjerit; jeritan
+screen|v|menyaring; menayangkan
+seat|v|mendudukkan
+sector|n|sektor
+secure|v,adj|mengamankan; aman
+seek|v|mencari
+select|v|memilih
+selection|n|pilihan; seleksi
+self|n|diri
+senior|adj|senior
+sense|v|merasakan
+sensitive|adj|sensitif; peka
+sentence|v|menjatuhkan hukuman
+sequence|n|urutan
+session|n|sesi
+settle|v|menetap; menyelesaikan
+severe|adj|parah
+shade|n|keteduhan
+shadow|n|bayangan
+shallow|adj|dangkal
+shame|n|rasa malu
+shape|v|membentuk
+shelter|n,v|tempat berlindung; melindungi
+shift|v|menggeser
+ship|v|mengirim
+shock|n,v|kejutan; mengguncang
+shocked|adj|terkejut
+shooting|n|penembakan
+shot|n|tembakan; suntikan
+significant|adj|signifikan
+significantly|adv|secara signifikan
+silence|n|keheningan
+silk|n|sutra
+sincere|adj|tulus
+slave|n|budak
+slide|v,n|meluncur; seluncuran
+slight|adj|ringan; sedikit
+slip|v|tergelincir
+slope|n,v|lereng; miring
+solar|adj|surya
+somewhat|adv|agak
+soul|n|jiwa
+specialist|n,adj|spesialis; khusus
+species|n|spesies
+speed|v|melaju
+spiritual|adj|spiritual
+split|v,n|memisahkan; perpecahan
+sponsor|v,n|mensponsori; sponsor
+spot|v|melihat; menemukan
+spread|n|penyebaran
+stable|adj|stabil
+stage|v|mementaskan
+stand|n|kios; sikap
+stare|v|menatap
+status|n|status
+steady|adj|stabil; mantap
+steel|n|baja
+steep|adj|curam
+step|v|melangkah
+sticky|adj|lengket
+stiff|adj|kaku
+stock|n|persediaan; saham
+stream|n|aliran; sungai kecil
+stretch|v,n|meregangkan; rentangan
+strict|adj|ketat
+strike|v,n|memukul; mogok
+structure|v|menyusun
+struggle|v,n|berjuang; perjuangan
+stuff|v|menjejalkan
+subject|adj|tunduk pada
+submit|v|menyerahkan
+sum|n,v|jumlah; menjumlahkan
+surgery|n|operasi bedah
+surround|v|mengelilingi
+surrounding|adj|sekitar
+survey|v|mensurvei
+suspect|v,n|mencurigai; tersangka
+swear|v|bersumpah; mengumpat
+sweep|v|menyapu
+switch|n|sakelar
+sympathy|n|simpati
+tale|n|kisah
+tank|n|tangki; tank
+target|v|menargetkan
+tear|v,n|merobek; sobekan
+tear|n|air mata
+temporary|adj|sementara
+term|v|menamai
+therapy|n|terapi
+threat|n|ancaman
+threaten|v|mengancam
+thus|adv|dengan demikian
+time|v|mengatur waktu
+title|v|memberi judul
+tone|n|nada
+tough|adj|tangguh; sulit
+track|v|melacak
+transfer|v,n|memindahkan; pemindahan
+transform|v|mengubah
+transition|n|transisi
+trial|n|uji coba; persidangan
+trip|v|tersandung
+tropical|adj|tropis
+trouble|v|mengganggu
+truly|adv|sungguh
+trust|n,v|kepercayaan; memercayai
+try|n|percobaan
+tune|n|melodi
+tunnel|n|terowongan
+ultimately|adv|pada akhirnya
+unconscious|adj|tidak sadar
+unexpected|adj|tak terduga
+unique|adj|unik
+universe|n|alam semesta
+unknown|adj|tidak diketahui
+upper|adj|atas
+upwards|adv|ke atas
+urban|adj|perkotaan
+urge|v|mendesak
+value|v|menghargai
+vary|v|bervariasi
+vast|adj|luas sekali
+venue|n|tempat acara
+very|adj|tepat; sangat (penekan)
+via|prep|melalui
+victory|n|kemenangan
+violence|n|kekerasan
+virtual|adj|virtual
+vision|n|penglihatan; visi
+visual|adj|visual
+vital|adj|sangat penting
+vitamin|n|vitamin
+volume|n|volume
+wage|n|upah
+way|adv|jauh
+weakness|n|kelemahan
+wealth|n|kekayaan
+wealthy|adj|kaya
+whereas|conj|sedangkan
+wherever|conj|di mana pun
+whisper|v,n|berbisik; bisikan
+whom|pron|siapa (objek)
+widely|adv|secara luas
+wildlife|n|satwa liar
+willing|adj|bersedia
+wind|v|melilit; memutar
+wire|n|kawat
+wise|adj|bijaksana
+witness|n,v|saksi; menyaksikan
+worse|n|yang lebih buruk
+worst|n|yang terburuk
+worth|n|nilai
+wound|n,v|luka; melukai
+wrap|v|membungkus
+wrong|n|kesalahan
+yet|conj|namun
+zone|n|zona
+absorb|v|menyerap
+abstract|adj|abstrak
+accent|n|aksen
+accidentally|adv|tidak sengaja
+accommodate|v|menampung
+accomplish|v|menyelesaikan; mencapai
+accountant|n|akuntan
+accuracy|n|ketepatan
+accurately|adv|dengan tepat
+acid|n|asam
+activate|v|mengaktifkan
+addiction|n|kecanduan
+additionally|adv|selain itu
+adequate|adj|memadai
+adequately|adv|secara memadai
+adjust|v|menyesuaikan
+affordable|adj|terjangkau
+agriculture|n|pertanian
+AIDS|n|AIDS
+alien|n|makhluk asing
+alongside|prep|berdampingan dengan
+altogether|adv|secara keseluruhan
+ambulance|n|ambulans
+amusing|adj|lucu, menghibur
+analyst|n|analis
+ancestor|n|leluhur
+animation|n|animasi
+annually|adv|setiap tahun
+anticipate|v|mengantisipasi
+anxiety|n|kecemasan
+apology|n|permintaan maaf
+applicant|n|pelamar
+appropriately|adv|dengan tepat
+arrow|n|anak panah; panah
+artwork|n|karya seni
+aside|adv|ke samping
+asset|n|aset
+assign|v|menugaskan
+assistance|n|bantuan
+assumption|n|asumsi
+assure|v|meyakinkan
+astonishing|adj|mencengangkan
+attachment|n|lampiran; keterikatan
+auction|n|lelang
+audio|adj|audio
+automatic|adj|otomatis
+automatically|adv|secara otomatis
+awareness|n|kesadaran
+awkward|adj|canggung
+badge|n|lencana
+balanced|adj|seimbang
+ballet|n|balet
+balloon|n|balon
+barely|adv|nyaris tidak
+bargain|n|barang murah
+basement|n|ruang bawah tanah
+basket|n|keranjang
+bat|n|pemukul; kelelawar
+beneficial|adj|bermanfaat
+beside|prep|di samping
+besides|prep,adv|selain itu
+bias|n|bias
+bid|n,v|tawaran; menawar
+biological|adj|biologis
+blanket|n|selimut
+blow|n|pukulan
+bold|adj|berani; tebal
+bombing|n|pengeboman
+booking|n|pemesanan
+boost|v,n|meningkatkan; dorongan
+bound|adj|terikat; pasti
+brick|n|batu bata
+briefly|adv|secara singkat
+broadcaster|n|penyiar
+broadly|adv|secara garis besar
+bug|n|serangga; bug
+cabin|n|kabin
+canal|n|kanal
+candle|n|lilin
+carbon|n|karbon
+casual|adj|santai
+cave|n|gua
+certainty|n|kepastian
+certificate|n|sertifikat
+challenging|adj|menantang
+championship|n|kejuaraan
+charming|adj|menawan
+chase|v,n|mengejar; pengejaran
+cheek|n|pipi
+cheer|v,n|bersorak; sorakan
+choir|n|paduan suara
+chop|v|memotong; mencincang
+circuit|n|sirkuit; rangkaian
+civilization|n|peradaban
+clarify|v|menjelaskan
+classify|v|mengklasifikasikan
+clerk|n|petugas; pegawai
+cliff|n|tebing
+clinic|n|klinik
+clip|n|klip; jepitan
+coincidence|n|kebetulan
+collector|n|kolektor
+colony|n|koloni
+colourful|adj|penuh warna
+comic|adj,n|lucu; komik
+commander|n|komandan
+comparative|adj|perbandingan
+completion|n|penyelesaian
+compose|v|menggubah; menyusun
+composer|n|komponis
+compound|n|senyawa; kompleks
+comprehensive|adj|menyeluruh
+comprise|v|terdiri dari
+compulsory|adj|wajib
+concrete|adj,n|nyata; beton
+confess|v|mengaku
+confusion|n|kebingungan
+consequently|adv|akibatnya
+conservation|n|konservasi
+considerable|adj|cukup besar
+considerably|adv|secara signifikan
+consistently|adv|secara konsisten
+conspiracy|n|konspirasi
+consult|v|berkonsultasi
+consultant|n|konsultan
+consumption|n|konsumsi
+controversial|adj|kontroversial
+controversy|n|kontroversi
+convenience|n|kemudahan
+convention|n|konvensi
+conventional|adj|konvensional
+convey|v|menyampaikan
+convincing|adj|meyakinkan
+cope|v|mengatasi
+corporation|n|korporasi
+corridor|n|koridor
+counter|n|meja kasir
+coverage|n|liputan; cakupan
+crack|v,n|retak; celah
+craft|n|kerajinan
+creativity|n|kreativitas
+critically|adv|secara kritis
+cruise|n,v|pelayaran; berlayar
+cue|n|isyarat
+curious|adj|penasaran
+curriculum|n|kurikulum
+cute|adj|imut
+dairy|n,adj|produk susu
+dare|v|berani
+darkness|n|kegelapan
+database|n|basis data
+deadline|n|tenggat waktu
+deadly|adj|mematikan
+dealer|n|pedagang
+deck|n|dek
+defender|n|pembela; bek
+delete|v|menghapus
+democracy|n|demokrasi
+democratic|adj|demokratis
+demonstration|n|demonstrasi
+depart|v|berangkat
+dependent|adj|bergantung
+deposit|n|setoran; uang muka
+depression|n|depresi
+derive|v|berasal; memperoleh
+desperately|adv|dengan putus asa
+destruction|n|kehancuran
+determination|n|tekad
+devote|v|mengabdikan
+differ|v|berbeda
+disability|n|disabilitas
+disabled|adj|penyandang disabilitas
+disagreement|n|perselisihan
+disappoint|v|mengecewakan
+disappointment|n|kekecewaan
+discourage|v|mengecilkan hati
+disorder|n|kekacauan; gangguan
+distant|adj|jauh
+distinct|adj|berbeda; jelas
+distinguish|v|membedakan
+distract|v|mengalihkan perhatian
+disturb|v|mengganggu
+dive|v,n|menyelam; selaman
+diverse|adj|beragam
+diversity|n|keberagaman
+divorce|n,v|perceraian; menceraikan
+dominant|adj|dominan
+donation|n|donasi
+dot|n|titik
+downtown|n,adj,adv|pusat kota
+dramatically|adv|secara dramatis
+drought|n|kekeringan
+dull|adj|membosankan; tumpul
+dump|v|membuang
+duration|n|durasi
+dynamic|adj|dinamis
+economics|n|ilmu ekonomi
+economist|n|ekonom
+editorial|adj|editorial
+efficiently|adv|secara efisien
+elbow|n|siku
+electronics|n|elektronik
+elegant|adj|elegan
+elementary|adj|dasar
+eliminate|v|menghilangkan
+embrace|v|memeluk; menerima
+emission|n|emisi
+emotionally|adv|secara emosional
+empire|n|kekaisaran
+enjoyable|adj|menyenangkan
+entertaining|adj|menghibur
+entrepreneur|n|pengusaha
+envelope|n|amplop
+equip|v|melengkapi
+equivalent|n,adj|padanan; setara
+era|n|era
+erupt|v|meletus
+essentially|adv|pada dasarnya
+ethic|n|etika
+ethnic|adj|etnis
+evaluation|n|evaluasi
+evident|adj|jelas
+evolution|n|evolusi
+evolve|v|berkembang
+exceed|v|melampaui
+exception|n|pengecualian
+excessive|adj|berlebihan
+exclude|v|mengecualikan
+exhibit|v,n|memamerkan; pameran
+exit|n|pintu keluar
+exotic|adj|eksotis
+expansion|n|perluasan
+expertise|n|keahlian
+exploit|v|mengeksploitasi
+exposure|n|paparan
+extension|n|perpanjangan
+extensive|adj|luas
+extensively|adv|secara luas
+extract|n|ekstrak; kutipan
+fabric|n|kain
+fabulous|adj|luar biasa
+failed|adj|gagal
+fake|adj|palsu
+fame|n|ketenaran
+fantasy|n|fantasi
+fare|n|ongkos
+federal|adj|federal
+fever|n|demam
+firefighter|n|pemadam kebakaran
+firework|n|kembang api
+firm|adj|kokoh; tegas
+firmly|adv|dengan tegas
+flavour|n|rasa
+fond|adj|menyukai
+fool|n|orang bodoh
+forbid|v|melarang
+forecast|n,v|prakiraan; memperkirakan
+format|n|format
+formation|n|pembentukan
+formerly|adv|dahulu
+fortunate|adj|beruntung
+forum|n|forum
+fossil|n|fosil
+foundation|n|yayasan; fondasi
+founder|n|pendiri
+fraction|n|pecahan
+fragment|n|serpihan
+framework|n|kerangka kerja
+fraud|n|penipuan
+freely|adv|dengan bebas
+frequent|adj|sering terjadi
+fulfil|v|memenuhi
+full-time|adj,adv|purnawaktu
+fundamentally|adv|pada dasarnya
+furious|adj|sangat marah
+gaming|n|bermain gim
+gay|adj|gay
+gender|n|gender; jenis kelamin
+gene|n|gen
+genetic|adj|genetik
+genius|n|jenius
+genuine|adj|asli; tulus
+genuinely|adv|dengan tulus
+gesture|n|isyarat
+gig|n|pertunjukan musik
+globalization|n|globalisasi
+globe|n|bola dunia
+golden|adj|keemasan
+goodness|n|kebaikan
+gorgeous|adj|sangat indah
+governor|n|gubernur
+graphic|adj|grafis
+graphics|n|grafik
+greatly|adv|sangat
+greenhouse|n|rumah kaca
+grocery|n|bahan makanan
+guideline|n|pedoman
+habitat|n|habitat
+harbour|n|pelabuhan
+headquarters|n|kantor pusat
+heal|v|menyembuhkan
+healthcare|n|layanan kesehatan
+helmet|n|helm
+hence|adv|oleh karena itu
+herb|n|herba, rempah
+hidden|adj|tersembunyi
+highway|n|jalan raya
+hilarious|adj|sangat lucu
+hip|n|pinggul
+historian|n|sejarawan
+homeless|adj|tunawisma
+honesty|n|kejujuran
+hook|n|kait
+hopefully|adv|semoga
+hunger|n|kelaparan
+hypothesis|n|hipotesis
+icon|n|ikon
+ID|n|kartu identitas
+identical|adj|identik
+illusion|n|ilusi
+immigration|n|imigrasi
+immune|adj|kebal
+implement|v|menerapkan
+implication|n|implikasi
+incentive|n|insentif
+incorporate|v|menggabungkan
+incorrect|adj|salah
+independence|n|kemerdekaan
+index|n|indeks
+indication|n|tanda
+inevitable|adj|tak terhindarkan
+inevitably|adv|pasti terjadi
+infer|v|menyimpulkan
+inflation|n|inflasi
+info|n|info
+infrastructure|n|infrastruktur
+inhabitant|n|penghuni
+inherit|v|mewarisi
+ink|n|tinta
+innovation|n|inovasi
+innovative|adj|inovatif
+input|n|masukan
+insert|v|menyisipkan
+inspector|n|inspektur
+installation|n|pemasangan
+instant|adj|instan
+instantly|adv|seketika
+integrate|v|mengintegrasikan
+intellectual|adj|intelektual
+interact|v|berinteraksi
+interaction|n|interaksi
+interpretation|n|interpretasi
+interval|n|selang waktu
+invade|v|menyerbu
+invasion|n|invasi
+investor|n|investor
+isolate|v|mengisolasi
+isolated|adj|terpencil
+jail|n,v|penjara; memenjarakan
+jet|n|jet
+joint|adj,n|bersama; sendi
+journalism|n|jurnalisme
+jury|n|juri
+kit|n|perlengkapan
+ladder|n|tangga
+landing|n|pendaratan
+lane|n|jalur
+lately|adv|akhir-akhir ini
+leaflet|n|brosur
+legend|n|legenda
+lens|n|lensa
+lifetime|n|seumur hidup
+lighting|n|pencahayaan
+likewise|adv|demikian juga
+limitation|n|keterbatasan
+literally|adv|secara harfiah
+literary|adj|sastra
+litre|n|liter
+litter|n|sampah
+logo|n|logo
+lottery|n|lotre
+loyal|adj|setia
+lyric|n|lirik
+magnificent|adj|megah
+make-up|n|rias wajah
+making|n|pembuatan
+manufacture|v|memproduksi
+manufacturing|n|manufaktur
+marathon|n|maraton
+margin|n|margin; tepi
+marker|n|penanda; spidol
+martial|adj|bela diri
+mate|n,v|teman; kawin
+mayor|n|wali kota
+mechanic|n|montir
+mechanical|adj|mekanis
+mechanism|n|mekanisme
+medal|n|medali
+medication|n|obat
+membership|n|keanggotaan
+memorable|adj|berkesan
+metaphor|n|metafora
+miner|n|penambang
+miserable|adj|sengsara
+mode|n|mode
+modest|adj|sederhana
+monster|n|monster
+monthly|adj|bulanan
+monument|n|monumen
+moreover|adv|lagi pula
+mortgage|n|kredit rumah
+mosque|n|masjid
+motion|n|gerakan
+motivate|v|memotivasi
+motivation|n|motivasi
+moving|adj|mengharukan; bergerak
+myth|n|mitos
+naked|adj|telanjang
+nasty|adj|menjijikkan; jahat
+navigation|n|navigasi
+nearby|adj,adv|di dekat
+necessity|n|kebutuhan
+negotiate|v|bernegosiasi
+negotiation|n|negosiasi
+neutral|adj|netral
+newly|adv|baru-baru ini
+norm|n|norma
+notebook|n|buku catatan
+novelist|n|novelis
+nowadays|adv|zaman sekarang
+nursing|adj|keperawatan
+nutrition|n|nutrisi
+obesity|n|obesitas
+observer|n|pengamat
+obstacle|n|rintangan
+occupation|n|pekerjaan; pendudukan
+occupy|v|menempati
+offender|n|pelanggar
+ongoing|adj|sedang berlangsung
+openly|adv|secara terbuka
+opera|n|opera
+operator|n|operator
+optimistic|adj|optimistis
+orchestra|n|orkestra
+organic|adj|organik
+outfit|n|setelan pakaian
+output|n|keluaran
+outstanding|adj|luar biasa
+overcome|v|mengatasi
+overnight|adv|semalaman
+overseas|adv,adj|di luar negeri
+ownership|n|kepemilikan
+oxygen|n|oksigen
+packet|n|bungkus
+palm|n|telapak tangan; palem
+panic|n|kepanikan
+parade|n|parade
+parallel|adj,n|sejajar; paralel
+participation|n|partisipasi
+partnership|n|kemitraan
+part-time|adj,adv|paruh waktu
+passionate|adj|bergairah
+password|n|kata sandi
+patience|n|kesabaran
+pause|v,n|berhenti sejenak; jeda
+peer|n|teman sebaya
+penalty|n|hukuman; penalti
+perceive|v|menganggap; menyadari
+perception|n|persepsi
+permanently|adv|secara permanen
+pill|n|pil
+pity|n|belas kasihan
+placement|n|penempatan
+portion|n|porsi
+potentially|adv|berpotensi
+precede|v|mendahului
+precious|adj|berharga
+precise|adj|tepat
+precisely|adv|tepat sekali
+predictable|adj|dapat diprediksi
+preference|n|preferensi
+pride|n|kebanggaan
+primarily|adv|terutama
+principal|adj|utama
+prior|adj|sebelumnya
+probability|n|probabilitas
+probable|adj|mungkin sekali
+proceed|v|melanjutkan
+programming|n|pemrograman
+progressive|adj|progresif
+prohibit|v|melarang
+promising|adj|menjanjikan
+promotion|n|promosi
+prompt|v|mendorong
+proportion|n|proporsi
+protein|n|protein
+protester|n|pengunjuk rasa
+psychological|adj|psikologis
+publicity|n|publisitas
+publishing|n|penerbitan
+punk|n|punk
+purely|adv|semata-mata
+pursuit|n|pengejaran
+puzzle|n|teka-teki
+questionnaire|n|kuesioner
+racial|adj|ras
+racism|n|rasisme
+racist|adj,n|rasis
+radiation|n|radiasi
+rail|n|rel; pagar
+random|adj|acak
+rat|n|tikus
+rating|n|peringkat
+reasonably|adv|cukup; secara wajar
+rebuild|v|membangun kembali
+receiver|n|penerima
+recession|n|resesi
+reckon|v|mengira
+recognition|n|pengakuan
+recovery|n|pemulihan
+recruit|v,n|merekrut; rekrutan
+recruitment|n|perekrutan
+referee|n|wasit
+refugee|n|pengungsi
+registration|n|pendaftaran
+regulate|v|mengatur
+reinforce|v|memperkuat
+relieve|v|meredakan
+relieved|adj|lega
+remarkable|adj|luar biasa
+remarkably|adv|secara luar biasa
+reporting|n|pelaporan
+resign|v|mengundurkan diri
+resolution|n|resolusi
+restore|v|memulihkan
+restrict|v|membatasi
+restriction|n|pembatasan
+retail|n|ritel
+retirement|n|masa pensiun
+revenue|n|pendapatan
+revision|n|revisi
+ridiculous|adj|konyol
+risky|adj|berisiko
+rival|n,adj|saingan
+rob|v|merampok
+robbery|n|perampokan
+rocket|n|roket
+romance|n|romansa
+rose|n|mawar
+roughly|adv|kira-kira
+ruin|v,n|menghancurkan; kehancuran
+satisfaction|n|kepuasan
+scandal|n|skandal
+scare|v,n|menakuti; ketakutan
+scenario|n|skenario
+scholar|n|cendekiawan
+scholarship|n|beasiswa
+scratch|v,n|menggaruk; goresan
+screening|n|penyaringan; pemutaran
+seeker|n|pencari
+seminar|n|seminar
+settler|n|pemukim
+severely|adv|dengan parah
+sexy|adj|seksi
+shaped|adj|berbentuk
+shocking|adj|mengejutkan
+shore|n|pantai
+shortage|n|kekurangan
+shortly|adv|segera
+short-term|adj|jangka pendek
+sibling|n|saudara kandung
+signature|n|tanda tangan
+significance|n|signifikansi
+skilled|adj|terampil
+skull|n|tengkorak
+slogan|n|slogan
+so-called|adj|yang disebut
+somehow|adv|entah bagaimana
+sometime|adv|suatu saat
+sophisticated|adj|canggih
+spare|adj|cadangan
+specialize|v|mengkhususkan diri
+specify|v|menentukan
+spectacular|adj|spektakuler
+spectator|n|penonton
+speculate|v|berspekulasi
+speculation|n|spekulasi
+spice|n|rempah
+spill|v|menumpahkan
+spite|n|dendam
+spoil|v|merusak; memanjakan
+spokesman|n|juru bicara
+spokesperson|n|juru bicara
+spokeswoman|n|juru bicara perempuan
+sponsorship|n|sponsor
+sporting|adj|olahraga
+stall|n|kios
+stance|n|sikap
+starve|v|kelaparan
+steadily|adv|dengan stabil
+steam|n|uap
+stimulate|v|merangsang
+strengthen|v|memperkuat
+strictly|adv|dengan ketat
+stroke|n|stroke; belaian
+stunning|adj|memukau
+subsequent|adj|berikutnya
+subsequently|adv|kemudian
+suburb|n|pinggiran kota
+suffering|n|penderitaan
+sufficient|adj|cukup
+sufficiently|adv|secukupnya
+super|adj|super
+surgeon|n|dokter bedah
+survival|n|kelangsungan hidup
+survivor|n|penyintas
+suspend|v|menangguhkan
+sustainable|adj|berkelanjutan
+swallow|v|menelan
+sympathetic|adj|simpatik
+tackle|v|menangani
+tag|n,v|label; menandai
+tap|v,n|mengetuk; keran
+technological|adj|teknologi
+teens|n|usia remaja
+temple|n|kuil; pelipis
+temporarily|adv|sementara
+tendency|n|kecenderungan
+tension|n|ketegangan
+terminal|n|terminal
+terms|n|persyaratan
+terribly|adv|sangat
+terrify|v|menakutkan
+territory|n|wilayah
+terror|n|teror
+terrorism|n|terorisme
+terrorist|n|teroris
+testing|n|pengujian
+textbook|n|buku teks
+theft|n|pencurian
+therapist|n|terapis
+thesis|n|tesis
+thorough|adj|menyeluruh
+thoroughly|adv|dengan teliti
+thumb|n|ibu jari
+timing|n|waktu yang tepat
+tissue|n|tisu; jaringan
+ton|n|ton
+tonne|n|ton metrik
+tournament|n|turnamen
+trace|v|melacak
+trading|n|perdagangan
+tragedy|n|tragedi
+tragic|adj|tragis
+trait|n|sifat
+transmit|v|menularkan; mengirimkan
+transportation|n|transportasi
+trap|v,n|menjebak; jebakan
+treasure|n|harta karun
+tribe|n|suku
+trigger|v|memicu
+trillion|num|triliun
+troop|n|pasukan
+tsunami|n|tsunami
+ultimate|adj|puncak; terakhir
+unacceptable|adj|tidak dapat diterima
+uncertainty|n|ketidakpastian
+undergo|v|menjalani
+undertake|v|melakukan
+unfold|v|terungkap
+unfortunate|adj|malang
+unite|v|menyatukan
+unity|n|persatuan
+universal|adj|universal
+urgent|adj|mendesak
+usage|n|penggunaan
+useless|adj|tidak berguna
+valid|adj|sah; valid
+variation|n|variasi
+vertical|adj|vertikal
+viewpoint|n|sudut pandang
+visa|n|visa
+visible|adj|terlihat
+voluntary|adj|sukarela
+voting|n|pemungutan suara
+wander|v|berkeliaran
+warming|n|pemanasan
+weekly|adj|mingguan
+weird|adj|aneh
+welfare|n|kesejahteraan
+wheat|n|gandum
+whoever|pron|siapa pun
+widespread|adj|meluas
+wisdom|n|kebijaksanaan
+withdraw|v|menarik diri
+workforce|n|tenaga kerja
+workplace|n|tempat kerja
+workshop|n|lokakarya
+worm|n|cacing
+wrist|n|pergelangan tangan
+#C1
+abolish|v|menghapuskan
+abortion|n|aborsi
+absence|n|ketidakhadiran
+absent|adj|absen
+absurd|adj|tidak masuk akal
+abundance|n|kelimpahan
+abuse|n,v|penyalahgunaan; menyalahgunakan
+academy|n|akademi
+accelerate|v|mempercepat
+acceptance|n|penerimaan
+accessible|adj|dapat diakses
+accomplishment|n|pencapaian
+accordance|n|kesesuaian
+accordingly|adv|sesuai dengan itu
+accountability|n|akuntabilitas
+accountable|adj|bertanggung jawab
+accumulate|v|menumpuk
+accumulation|n|akumulasi
+accusation|n|tuduhan
+accused|n|terdakwa
+acid|adj|asam
+acquisition|n|akuisisi
+acre|n|ekar
+activation|n|pengaktifan
+activist|n|aktivis
+acute|adj|akut
+adaptation|n|adaptasi
+adhere|v|menempel; mematuhi
+adjacent|adj|bersebelahan
+adjustment|n|penyesuaian
+administer|v|mengelola
+administrative|adj|administratif
+administrator|n|administrator
+admission|n|penerimaan; pengakuan
+adolescent|n|remaja
+adoption|n|adopsi
+adverse|adj|merugikan
+advocate|n,v|pendukung; mendukung
+aesthetic|adj|estetis
+affection|n|kasih sayang
+aftermath|n|dampak lanjutan
+aggression|n|agresi
+agricultural|adj|pertanian
+aide|n|ajudan
+albeit|conj|meskipun
+alert|v,n,adj|memperingatkan; peringatan; waspada
+alien|adj|asing
+align|v|menyelaraskan
+alignment|n|keselarasan
+alike|adv,adj|sama; serupa
+allegation|n|tuduhan
+allege|v|menduga; menuduh
+allegedly|adv|konon
+alliance|n|aliansi
+allocate|v|mengalokasikan
+allocation|n|alokasi
+allowance|n|tunjangan
+ally|n|sekutu
+aluminium|n|aluminium
+amateur|adj,n|amatir
+ambassador|n|duta besar
+amend|v|mengubah
+amendment|n|amandemen
+amid|prep|di tengah
+analogy|n|analogi
+anchor|n|jangkar
+angel|n|malaikat
+anonymous|adj|anonim
+apparatus|n|peralatan
+appealing|adj|menarik
+appetite|n|nafsu makan
+applaud|v|bertepuk tangan
+applicable|adj|berlaku
+appoint|v|menunjuk
+appreciation|n|apresiasi
+arbitrary|adj|sewenang-wenang
+architectural|adj|arsitektur
+archive|n|arsip
+arena|n|arena
+arguably|adv|bisa dikatakan
+arm|v|mempersenjatai
+array|n|deretan
+articulate|v|mengungkapkan dengan jelas
+ash|n|abu
+aspiration|n|aspirasi
+aspire|v|bercita-cita
+assassination|n|pembunuhan politik
+assault|n,v|serangan; menyerang
+assemble|v|merakit; berkumpul
+assembly|n|majelis; perakitan
+assert|v|menegaskan
+assertion|n|pernyataan tegas
+assurance|n|jaminan
+asylum|n|suaka
+atrocity|n|kekejaman
+attain|v|mencapai
+attendance|n|kehadiran
+attorney|n|pengacara
+attribute|v,n|mengaitkan; sifat
+audit|n|audit
+authentic|adj|autentik
+authorize|v|mengizinkan secara resmi
+auto|n|mobil
+autonomy|n|otonomi
+availability|n|ketersediaan
+await|v|menunggu
+backdrop|n|latar belakang
+backing|n|dukungan
+backup|n|cadangan
+bail|n|uang jaminan
+ballot|n|surat suara
+banner|n|spanduk
+bare|adj|telanjang; kosong
+barrel|n|tong; laras
+bass|n|bas
+bat|v|memukul (bola)
+battlefield|n|medan perang
+bay|n|teluk
+beam|n|balok; sinar
+beast|n|binatang buas
+behalf|n|atas nama
+beloved|adj|tercinta
+bench|n|bangku
+benchmark|n|tolok ukur
+beneath|prep|di bawah
+beneficiary|n|penerima manfaat
+betray|v|mengkhianati
+bind|v|mengikat
+biography|n|biografi
+bishop|n|uskup
+bizarre|adj|aneh sekali
+blade|n|bilah
+blast|n,v|ledakan; meledakkan
+bleed|v|berdarah
+blend|v,n|mencampur; campuran
+bless|v|memberkati
+blessing|n|berkat
+boast|v|membual
+bonus|n|bonus
+boom|n|ledakan; lonjakan
+bounce|v|memantul
+boundary|n|batas
+bow|v,n|membungkuk; busur
+breach|n,v|pelanggaran; melanggar
+breakdown|n|kerusakan; rincian
+breakthrough|n|terobosan
+breed|v,n|berkembang biak; ras
+broadband|n|pita lebar
+browser|n|peramban
+brutal|adj|brutal
+buck|n|dolar; rusa jantan
+buddy|n|kawan
+buffer|n|penyangga
+bulk|n|sebagian besar; jumlah besar
+burden|n|beban
+bureaucracy|n|birokrasi
+burial|n|penguburan
+burst|v|meledak; pecah
+cabinet|n|kabinet; lemari
+calculation|n|perhitungan
+canvas|n|kanvas
+capability|n|kemampuan
+capitalism|n|kapitalisme
+capitalist|adj|kapitalis
+cargo|n|kargo
+carriage|n|gerbong; kereta kuda
+carve|v|memahat; mengukir
+casino|n|kasino
+casualty|n|korban
+catalogue|n|katalog
+cater|v|menyediakan makanan; melayani
+cattle|n|ternak sapi
+caution|n|kehati-hatian
+cautious|adj|berhati-hati
+cease|v|berhenti
+cemetery|n|pemakaman
+chamber|n|ruang; dewan
+chaos|n|kekacauan
+characterize|v|menandai; menggambarkan
+charm|n|pesona
+charter|n|piagam
+chronic|adj|kronis
+chunk|n|potongan besar
+circulate|v|beredar
+circulation|n|sirkulasi; peredaran
+citizenship|n|kewarganegaraan
+civic|adj|kewargaan
+civilian|n,adj|warga sipil; sipil
+clarity|n|kejelasan
+clash|n|bentrokan
+classification|n|klasifikasi
+cling|v|berpegangan erat
+clinical|adj|klinis
+closure|n|penutupan; penyelesaian
+cluster|n|gugus
+coalition|n|koalisi
+coastal|adj|pesisir
+cocktail|n|koktail
+cognitive|adj|kognitif
+coincide|v|bertepatan
+collaborate|v|berkolaborasi
+collaboration|n|kolaborasi
+collective|adj|kolektif
+collision|n|tabrakan
+colonial|adj|kolonial
+columnist|n|kolumnis
+combat|n,v|pertempuran; melawan
+commence|v|memulai
+commentary|n|komentar; ulasan
+commentator|n|komentator
+commerce|n|perdagangan
+commissioner|n|komisioner
+commodity|n|komoditas
+communist|adj|komunis
+companion|n|teman
+comparable|adj|sebanding
+compassion|n|belas kasih
+compel|v|memaksa
+compelling|adj|sangat meyakinkan
+compensate|v|mengganti rugi
+compensation|n|kompensasi
+competence|n|kompetensi
+competent|adj|cakap
+compile|v|menyusun
+complement|v|melengkapi
+complexity|n|kerumitan
+compliance|n|kepatuhan
+complication|n|komplikasi
+comply|v|mematuhi
+composition|n|komposisi
+compromise|n,v|kompromi; berkompromi
+compute|v|menghitung
+conceal|v|menyembunyikan
+concede|v|mengakui; menyerah
+conceive|v|membayangkan; mengandung
+conception|n|konsepsi; pemahaman
+concession|n|konsesi; keringanan
+condemn|v|mengutuk
+confer|v|berunding; memberikan
+confession|n|pengakuan
+configuration|n|konfigurasi
+confine|v|membatasi; mengurung
+confirmation|n|konfirmasi
+confront|v|menghadapi
+confrontation|n|konfrontasi
+congratulate|v|memberi selamat
+congregation|n|jemaat
+congressional|adj|kongres
+conquer|v|menaklukkan
+conscience|n|hati nurani
+consciousness|n|kesadaran
+consecutive|adj|berturut-turut
+consensus|n|konsensus
+consent|n,v|persetujuan; menyetujui
+conserve|v|melestarikan
+consistency|n|konsistensi
+consolidate|v|memperkuat; menggabungkan
+constituency|n|daerah pemilihan
+constitute|v|membentuk
+constitution|n|konstitusi
+constitutional|adj|konstitusional
+constraint|n|kendala
+consultation|n|konsultasi
+contemplate|v|merenungkan
+contempt|n|penghinaan
+contend|v|bersaing; berpendapat
+contender|n|penantang
+content|adj|puas
+contention|n|perselisihan; pendapat
+continually|adv|terus-menerus
+contractor|n|kontraktor
+contradiction|n|kontradiksi
+contrary|adj,n|bertentangan; kebalikan
+contributor|n|kontributor
+conversion|n|konversi
+convict|v|menghukum
+conviction|n|keyakinan; vonis
+cooperate|v|bekerja sama
+cooperative|adj|kooperatif
+coordinate|v|mengoordinasikan
+coordination|n|koordinasi
+coordinator|n|koordinator
+cop|n|polisi
+copper|n|tembaga
+copyright|n|hak cipta
+correction|n|koreksi
+correlate|v|berkorelasi
+correlation|n|korelasi
+correspond|v|sesuai; berkorespondensi
+correspondence|n|surat-menyurat
+correspondent|n|koresponden
+corresponding|adj|yang sesuai
+corrupt|adj|korup
+corruption|n|korupsi
+costly|adj|mahal
+councillor|n|anggota dewan
+counselling|n|konseling
+counsellor|n|konselor
+counter|v|membantah; melawan
+counterpart|n|rekan sejawat
+countless|adj|tak terhitung
+coup|n|kudeta
+courtesy|n|kesopanan
+craft|v|membuat dengan terampil
+crawl|v|merangkak
+creator|n|pencipta
+credibility|n|kredibilitas
+credible|adj|dapat dipercaya
+creep|v|merayap
+critique|n|kritik; telaah
+crown|n|mahkota
+crude|adj|mentah; kasar
+crush|v|menghancurkan
+crystal|n|kristal
+cult|n,adj|kultus
+cultivate|v|menanam; memupuk
+curiosity|n|rasa ingin tahu
+custody|n|hak asuh; tahanan
+cutting|n|potongan; stek
+cynical|adj|sinis
+dam|n|bendungan
+damaging|adj|merusak
+dawn|n|fajar
+debris|n|puing
+debut|n|debut
+decision-making|n|pengambilan keputusan
+decisive|adj|menentukan
+declaration|n|deklarasi
+dedicated|adj|berdedikasi
+dedication|n|dedikasi
+deed|n|perbuatan; akta
+deem|v|menganggap
+default|n|bawaan; kelalaian
+defect|n|cacat
+defensive|adj|defensif
+deficiency|n|kekurangan
+deficit|n|defisit
+defy|v|menentang
+delegate|n|delegasi, utusan
+delegation|n|delegasi
+delicate|adj|rapuh; halus
+demon|n|iblis
+denial|n|penyangkalan
+denounce|v|mengecam
+dense|adj|padat
+density|n|kepadatan
+dependence|n|ketergantungan
+depict|v|menggambarkan
+deploy|v|mengerahkan
+deployment|n|pengerahan
+deposit|v|menyetor
+deprive|v|merampas
+deputy|n|wakil
+descend|v|turun
+descent|n|penurunan; keturunan
+designate|v|menunjuk
+desirable|adj|diinginkan
+desktop|n|desktop
+destructive|adj|merusak
+detain|v|menahan
+detection|n|deteksi
+detention|n|penahanan
+deteriorate|v|memburuk
+devastate|v|menghancurkan
+devil|n|setan
+devise|v|merancang
+diagnose|v|mendiagnosis
+diagnosis|n|diagnosis
+dictate|v|mendikte
+dictator|n|diktator
+differentiate|v|membedakan
+dignity|n|martabat
+dilemma|n|dilema
+dimension|n|dimensi
+diminish|v|mengurangi
+dip|v|mencelupkan; turun
+diplomat|n|diplomat
+diplomatic|adj|diplomatik
+directory|n|direktori
+disastrous|adj|bencana
+discard|v|membuang
+discharge|v|melepaskan; memulangkan
+disclose|v|mengungkapkan
+disclosure|n|pengungkapan
+discourse|n|wacana
+discretion|n|kebijaksanaan
+discrimination|n|diskriminasi
+dismissal|n|pemecatan
+displace|v|menggeser; mengungsikan
+disposal|n|pembuangan
+dispose|v|membuang
+dispute|n,v|perselisihan; memperdebatkan
+disrupt|v|mengganggu
+disruption|n|gangguan
+dissolve|v|melarutkan; membubarkan
+distinction|n|perbedaan; keunggulan
+distinctive|adj|khas
+distort|v|memutarbalikkan
+distress|n,v|kesusahan; menyusahkan
+disturbing|adj|meresahkan
+divert|v|mengalihkan
+divine|adj|ilahi
+doctrine|n|doktrin
+documentation|n|dokumentasi
+domain|n|ranah; domain
+dominance|n|dominasi
+donor|n|donor
+dose|n|dosis
+drain|v|mengalirkan; menguras
+drift|v|hanyut
+driving|adj|pendorong
+drown|v|tenggelam
+dual|adj|ganda
+dub|v|menyulih suara; menjuluki
+dumb|adj|bisu; bodoh
+duo|n|duo
+dynamic|n|dinamika
+eager|adj|bersemangat
+earnings|n|penghasilan
+ease|n,v|kemudahan; meringankan
+echo|v,n|bergema; gema
+ecological|adj|ekologis
+educator|n|pendidik
+effectiveness|n|efektivitas
+efficiency|n|efisiensi
+ego|n|ego
+elaborate|adj|rumit; terperinci
+electoral|adj|pemilihan
+elevate|v|mengangkat
+eligible|adj|memenuhi syarat
+elite|n|elite
+embark|v|memulai; naik kapal
+embarrassment|n|rasa malu
+embassy|n|kedutaan besar
+embed|v|menanamkan
+embody|v|mewujudkan
+emergence|n|kemunculan
+empirical|adj|empiris
+empower|v|memberdayakan
+enact|v|memberlakukan
+encompass|v|mencakup
+encouragement|n|dorongan
+encouraging|adj|menggembirakan
+endeavour|n|upaya
+endless|adj|tak berujung
+endorse|v|mendukung
+endorsement|n|dukungan
+endure|v|bertahan
+enforce|v|menegakkan
+enforcement|n|penegakan
+engagement|n|pertunangan; keterlibatan
+engaging|adj|memikat
+enquire|v|bertanya
+enrich|v|memperkaya
+enrol|v|mendaftar
+ensue|v|terjadi kemudian
+enterprise|n|perusahaan; usaha
+enthusiast|n|penggemar
+entitle|v|memberi hak
+entity|n|entitas
+epidemic|n|epidemi
+equality|n|kesetaraan
+equation|n|persamaan
+erect|v|mendirikan
+escalate|v|meningkat
+essence|n|inti
+establishment|n|pendirian; lembaga
+eternal|adj|abadi
+evacuate|v|mengevakuasi
+evoke|v|membangkitkan
+evolutionary|adj|evolusioner
+exaggerate|v|melebih-lebihkan
+excellence|n|keunggulan
+exceptional|adj|luar biasa
+excess|n,adj|kelebihan
+exclusion|n|pengecualian
+exclusive|adj|eksklusif
+exclusively|adv|secara eksklusif
+execute|v|melaksanakan; mengeksekusi
+execution|n|pelaksanaan; eksekusi
+exert|v|mengerahkan
+exile|n|pengasingan
+exit|v|keluar
+expenditure|n|pengeluaran
+experimental|adj|eksperimental
+expire|v|kedaluwarsa
+explicit|adj|eksplisit
+explicitly|adv|secara eksplisit
+exploitation|n|eksploitasi
+explosive|adj,n|mudah meledak; bahan peledak
+extract|v|mengekstrak
+extremist|n|ekstremis
+facilitate|v|memfasilitasi
+faction|n|faksi
+faculty|n|fakultas; kemampuan
+fade|v|memudar
+fairness|n|keadilan
+fatal|adj|fatal
+fate|n|takdir
+favourable|adj|menguntungkan
+feat|n|prestasi besar
+feminist|adj,n|feminis
+fibre|n|serat
+fierce|adj|garang; sengit
+film-maker|n|pembuat film
+filter|n,v|filter; menyaring
+fine|n,v|denda; mendenda
+firearm|n|senjata api
+fit|n|kecocokan; serangan
+fixture|n|perlengkapan tetap; jadwal pertandingan
+flaw|n|cacat
+flawed|adj|cacat
+flee|v|melarikan diri
+fleet|n|armada
+flesh|n|daging
+flexibility|n|fleksibilitas
+flourish|v|berkembang pesat
+fluid|n|cairan
+footage|n|rekaman
+foreigner|n|orang asing
+forge|v|menempa; memalsukan
+formula|n|rumus
+formulate|v|merumuskan
+forth|adv|ke depan
+forthcoming|adj|akan datang
+foster|v|memelihara; mendorong
+fragile|adj|rapuh
+franchise|n|waralaba
+frankly|adv|terus terang
+frustrated|adj|frustrasi
+frustrating|adj|menjengkelkan
+frustration|n|frustrasi
+functional|adj|fungsional
+fundraising|n|penggalangan dana
+funeral|n|pemakaman
+gallon|n|galon
+gambling|n|perjudian
+gathering|n|pertemuan
+gaze|n,v|tatapan; menatap
+gear|n|perlengkapan; persneling
+generic|adj|generik
+genocide|n|genosida
+glance|n,v|lirikan; melirik
+glimpse|n|sekilas pandang
+glorious|adj|mulia, gemilang
+glory|n|kejayaan
+governance|n|tata kelola
+grace|n|keanggunan; rahmat
+grasp|v,n|menggenggam; pemahaman
+grave|n|kuburan
+grave|adj|serius, gawat
+gravity|n|gravitasi; keseriusan
+grid|n|kisi; jaringan listrik
+grief|n|duka
+grin|v,n|menyeringai; seringai
+grind|v|menggiling
+grip|n,v|cengkeraman; mencengkeram
+gross|adj|kotor; menjijikkan
+guerrilla|n|gerilyawan
+guidance|n|bimbingan
+guilt|n|rasa bersalah
+gut|n|usus; naluri
+hail|v|menyambut; memanggil
+halfway|adv|setengah jalan
+halt|v,n|berhenti; penghentian
+handful|n|segenggam
+handling|n|penanganan
+handy|adj|praktis
+harassment|n|pelecehan
+hardware|n|perangkat keras
+harmony|n|harmoni
+harsh|adj|keras; kasar
+harvest|n,v|panen
+hatred|n|kebencian
+haunt|v|menghantui
+hazard|n|bahaya
+heighten|v|meningkatkan
+heritage|n|warisan
+hierarchy|n|hierarki
+high-profile|adj|sorotan publik
+hint|n,v|petunjuk; mengisyaratkan
+homeland|n|tanah air
+hook|v|mengait
+hopeful|adj|penuh harapan
+horizon|n|cakrawala
+horn|n|tanduk; klakson
+hostage|n|sandera
+hostile|adj|bermusuhan
+hostility|n|permusuhan
+humanitarian|adj|kemanusiaan
+humanity|n|umat manusia; kemanusiaan
+humble|adj|rendah hati
+hydrogen|n|hidrogen
+identification|n|identifikasi
+ideological|adj|ideologis
+ideology|n|ideologi
+idiot|n|orang bodoh
+ignorance|n|ketidaktahuan
+imagery|n|citraan
+immense|adj|sangat besar
+imminent|adj|segera terjadi
+implementation|n|penerapan
+imprison|v|memenjarakan
+imprisonment|n|pemenjaraan
+inability|n|ketidakmampuan
+inadequate|adj|tidak memadai
+inappropriate|adj|tidak pantas
+incidence|n|angka kejadian
+inclined|adj|cenderung
+inclusion|n|inklusi
+incur|v|menanggung (biaya, akibat)
+indicator|n|indikator
+indictment|n|dakwaan
+indigenous|adj|pribumi; asli
+induce|v|membujuk; menyebabkan
+indulge|v|memanjakan diri
+inequality|n|ketidaksetaraan
+infamous|adj|terkenal buruk
+infant|n|bayi
+infect|v|menulari
+inflict|v|menimpakan
+influential|adj|berpengaruh
+inherent|adj|melekat
+inhibit|v|menghambat
+initiate|v|memulai
+inject|v|menyuntik
+injection|n|suntikan
+injustice|n|ketidakadilan
+inmate|n|narapidana
+insertion|n|penyisipan
+insider|n|orang dalam
+inspect|v|memeriksa
+inspection|n|inspeksi
+inspiration|n|inspirasi
+instinct|n|naluri
+institutional|adj|kelembagaan
+instruct|v|menginstruksikan
+instrumental|adj|berperan penting
+insufficient|adj|tidak cukup
+insult|n,v|penghinaan; menghina
+intact|adj|utuh
+intake|n|asupan
+integral|adj|esensial
+integrated|adj|terpadu
+integration|n|integrasi
+integrity|n|integritas
+intellectual|n|kaum intelektual
+intensify|v|mengintensifkan
+intensity|n|intensitas
+intensive|adj|intensif
+intent|n|niat
+interactive|adj|interaktif
+interface|n|antarmuka
+interfere|v|mencampuri
+interference|n|campur tangan; gangguan
+interim|adj|sementara
+interior|adj,n|dalam; bagian dalam
+intermediate|adj|menengah
+intervene|v|campur tangan
+intervention|n|intervensi
+intimate|adj|akrab; intim
+intriguing|adj|menarik rasa ingin tahu
+investigator|n|penyelidik
+invisible|adj|tak terlihat
+invoke|v|memohon; merujuk
+involvement|n|keterlibatan
+ironic|adj|ironis
+ironically|adv|ironisnya
+irony|n|ironi
+irrelevant|adj|tidak relevan
+isolation|n|isolasi
+judicial|adj|peradilan
+junction|n|persimpangan
+jurisdiction|n|yurisdiksi
+just|adj|adil
+justification|n|pembenaran
+kidnap|v|menculik
+kidney|n|ginjal
+kingdom|n|kerajaan
+lad|n|pemuda
+landlord|n|pemilik rumah sewa
+landmark|n|tengara
+lap|n|pangkuan; putaran
+large-scale|adj|berskala besar
+laser|n|laser
+latter|adj,n|yang terakhir disebut
+lawn|n|halaman rumput
+lawsuit|n|gugatan
+layout|n|tata letak
+leak|v,n|bocor; kebocoran
+leap|v,n|melompat; lompatan
+legacy|n|warisan
+legendary|adj|legendaris
+legislation|n|undang-undang
+legislative|adj|legislatif
+legislature|n|badan legislatif
+legitimate|adj|sah
+lengthy|adj|berkepanjangan
+lesbian|adj|lesbian
+lesser|adj|lebih kecil
+lethal|adj|mematikan
+liable|adj|bertanggung jawab; cenderung
+liberal|adj,n|liberal
+liberation|n|pembebasan
+liberty|n|kebebasan
+license|v|memberi izin
+lifelong|adj|seumur hidup
+likelihood|n|kemungkinan
+limb|n|anggota badan
+linear|adj|linear
+line-up|n|susunan pemain
+linger|v|berlama-lama
+listing|n|daftar
+literacy|n|literasi
+liver|n|hati (organ)
+lobby|n,v|lobi; melobi
+log|n,v|catatan; mencatat
+logic|n|logika
+long-standing|adj|sudah lama
+long-time|adj|sudah lama
+loom|v|menjulang
+loop|n|putaran; lingkaran
+loyalty|n|kesetiaan
+machinery|n|mesin-mesin
+magical|adj|ajaib
+magistrate|n|hakim
+magnetic|adj|magnetik
+magnitude|n|besaran
+mainland|n|daratan utama
+mainstream|n,adj|arus utama
+maintenance|n|perawatan
+mandate|n|mandat
+mandatory|adj|wajib
+manifest|v|menunjukkan
+manipulate|v|memanipulasi
+manipulation|n|manipulasi
+manuscript|n|naskah
+march|n,v|pawai; berbaris
+marginal|adj|marginal
+marine|adj|laut
+marketplace|n|pasar
+mask|n|topeng; masker
+massacre|n|pembantaian
+mathematical|adj|matematis
+mature|adj,v|dewasa; matang
+maximize|v|memaksimalkan
+meaningful|adj|bermakna
+meantime|n|sementara itu
+medieval|adj|abad pertengahan
+meditation|n|meditasi
+melody|n|melodi
+memo|n|memo
+memoir|n|memoar
+memorial|n|monumen peringatan
+mentor|n|mentor
+merchant|n|pedagang
+mercy|n|belas kasihan
+mere|adj|semata
+merely|adv|hanya
+merge|v|menggabungkan
+merger|n|merger
+merit|n|kelebihan
+methodology|n|metodologi
+midst|n|tengah-tengah
+migration|n|migrasi
+militant|n,adj|militan
+militia|n|milisi
+mill|n|pabrik; penggilingan
+minimal|adj|minimal
+minimize|v|meminimalkan
+mining|n|pertambangan
+ministry|n|kementerian
+minute|adj|sangat kecil
+miracle|n|mukjizat
+misery|n|penderitaan
+misleading|adj|menyesatkan
+missile|n|rudal
+mob|n|massa
+mobility|n|mobilitas
+mobilize|v|memobilisasi
+moderate|adj|moderat; sedang
+modification|n|modifikasi
+momentum|n|momentum
+monk|n|biksu
+monopoly|n|monopoli
+morality|n|moralitas
+motive|n|motif
+motorist|n|pengendara
+municipal|adj|kota praja
+mutual|adj|bersama; timbal balik
+namely|adv|yaitu
+nationwide|adj|se-nasional
+naval|adj|angkatan laut
+neglect|v,n|mengabaikan; pengabaian
+neighbouring|adj|bertetangga
+nest|n|sarang
+net|adj|bersih
+newsletter|n|buletin
+niche|n|ceruk
+noble|adj|mulia
+nod|v|mengangguk
+nominate|v|menominasikan
+nomination|n|nominasi
+nominee|n|calon
+nonetheless|adv|meskipun begitu
+non-profit|adj|nirlaba
+nonsense|n|omong kosong
+noon|n|tengah hari
+notable|adj|terkenal
+notably|adv|terutama
+notify|v|memberi tahu
+notorious|adj|terkenal buruk
+novel|adj|baru; inovatif
+nursery|n|taman kanak-kanak; persemaian
+objection|n|keberatan
+oblige|v|mewajibkan
+obsess|v|terobsesi
+obsession|n|obsesi
+occasional|adj|sesekali
+occurrence|n|kejadian
+odds|n|peluang
+offering|n|persembahan; tawaran
+offspring|n|keturunan
+operational|adj|operasional
+opt|v|memilih
+optical|adj|optik
+optimism|n|optimisme
+oral|adj|lisan; mulut
+organizational|adj|organisasi
+orientation|n|orientasi
+originate|v|berasal
+outbreak|n|wabah
+outing|n|piknik; kunjungan singkat
+outlet|n|saluran; gerai
+outlook|n|prospek; pandangan
+outrage|n,v|kemarahan; membuat marah
+outsider|n|orang luar
+overlook|v|mengabaikan; menghadap ke
+overly|adv|terlalu
+oversee|v|mengawasi
+overturn|v|membatalkan; menjungkirbalikkan
+overwhelm|v|membanjiri; membuat kewalahan
+overwhelming|adj|luar biasa besar
+pad|n|bantalan; blok catatan
+parameter|n|parameter
+parental|adj|orang tua
+parish|n|paroki
+parliamentary|adj|parlementer
+partial|adj|sebagian
+partially|adv|sebagian
+passing|n|berlalunya
+passive|adj|pasif
+pastor|n|pastor
+patch|n|tambalan
+patent|n|paten
+pathway|n|jalur
+patrol|n,v|patroli; berpatroli
+patron|n|pelanggan; penyokong
+peak|n|puncak
+peasant|n|petani kecil
+peculiar|adj|aneh; khas
+persist|v|bertahan
+persistent|adj|gigih
+personnel|n|personel
+petition|n|petisi
+philosopher|n|filsuf
+philosophical|adj|filosofis
+physician|n|dokter
+pioneer|n,v|perintis; merintis
+pipeline|n|jalur pipa
+pirate|n|bajak laut
+pit|n|lubang
+plea|n|permohonan
+plead|v|memohon
+pledge|v,n|berjanji; ikrar
+plug|v,n|menyumbat; steker
+plunge|v|terjun
+pole|n|tiang; kutub
+poll|n|jajak pendapat
+pond|n|kolam
+pop|v|meletus; muncul
+portfolio|n|portofolio
+portray|v|menggambarkan
+postpone|v|menunda
+post-war|adj|pascaperang
+practitioner|n|praktisi
+preach|v|berkhotbah
+precedent|n|preseden
+precision|n|ketepatan
+predator|n|pemangsa
+predecessor|n|pendahulu
+predominantly|adv|terutama
+pregnancy|n|kehamilan
+prejudice|n|prasangka
+preliminary|adj|pendahuluan
+premier|n|perdana menteri
+premise|n|premis
+premium|n|premi; kualitas tinggi
+prescribe|v|meresepkan
+prescription|n|resep
+presently|adv|saat ini
+preservation|n|pelestarian
+preside|v|memimpin
+presidency|n|kepresidenan
+presidential|adj|presiden
+prestigious|adj|bergengsi
+presumably|adv|agaknya
+presume|v|menduga
+prevail|v|menang; berlaku
+prevalence|n|prevalensi
+prevention|n|pencegahan
+prey|n|mangsa
+principal|n|kepala sekolah
+privatization|n|privatisasi
+privilege|n|hak istimewa
+probe|n,v|penyelidikan; menyelidiki
+problematic|adj|bermasalah
+proceedings|n|proses hukum
+proceeds|n|hasil penjualan
+processing|n|pemrosesan
+processor|n|prosesor
+proclaim|v|memproklamasikan
+productive|adj|produktif
+productivity|n|produktivitas
+profitable|adj|menguntungkan
+profound|adj|mendalam
+projection|n|proyeksi
+prominent|adj|terkemuka
+pronounced|adj|jelas terlihat
+propaganda|n|propaganda
+proposition|n|proposisi; tawaran
+prosecute|v|menuntut
+prosecution|n|penuntutan
+prosecutor|n|jaksa
+prospective|adj|calon
+prosperity|n|kemakmuran
+protective|adj|pelindung
+protocol|n|protokol
+province|n|provinsi
+provincial|adj|provinsi
+provision|n|penyediaan; ketentuan
+provoke|v|memprovokasi
+psychiatric|adj|kejiwaan
+pulse|n|denyut nadi
+pump|v,n|memompa; pompa
+punch|n,v|pukulan; meninju
+query|n|pertanyaan; kueri
+quest|n|pencarian
+quota|n|kuota
+radar|n|radar
+radical|adj|radikal
+rage|n|kemarahan besar
+raid|n,v|penggerebekan; menggerebek
+rally|n,v|unjuk rasa; menghimpun
+ranking|n|peringkat
+rape|n,v|pemerkosaan; memperkosa
+ratio|n|rasio
+rational|adj|rasional
+ray|n|sinar
+readily|adv|dengan mudah
+realization|n|kesadaran; perwujudan
+realm|n|ranah
+rear|adj,n|belakang
+reasoning|n|penalaran
+reassure|v|menenangkan
+rebel|n|pemberontak
+rebellion|n|pemberontakan
+recipient|n|penerima
+reconstruction|n|rekonstruksi
+recount|v|menceritakan kembali
+referendum|n|referendum
+reflection|n|refleksi; bayangan
+reform|n,v|reformasi; memperbaiki
+refuge|n|tempat berlindung
+refusal|n|penolakan
+regain|v|mendapatkan kembali
+regardless|adv|bagaimanapun
+regime|n|rezim
+regulator|n|regulator
+regulatory|adj|pengaturan
+rehabilitation|n|rehabilitasi
+reign|n,v|masa pemerintahan; memerintah
+rejection|n|penolakan
+relevance|n|relevansi
+reliability|n|keandalan
+reluctant|adj|enggan
+remainder|n|sisa
+remains|n|sisa-sisa
+remedy|n|obat; solusi
+reminder|n|pengingat
+removal|n|pemindahan; penghapusan
+render|v|menjadikan; menyajikan
+renew|v|memperbarui
+renowned|adj|termasyhur
+rental|n|penyewaan
+replacement|n|pengganti
+reportedly|adv|konon
+representation|n|perwakilan
+reproduce|v|mereproduksi
+reproduction|n|reproduksi
+republic|n|republik
+resemble|v|menyerupai
+reside|v|bertempat tinggal
+residence|n|kediaman
+residential|adj|permukiman
+residue|n|residu
+resignation|n|pengunduran diri
+resistance|n|perlawanan; hambatan
+respective|adj|masing-masing
+respectively|adv|berturut-turut
+restoration|n|pemulihan
+restraint|n|pengekangan
+resume|v|melanjutkan
+retreat|n,v|mundur; tempat menyepi
+retrieve|v|mengambil kembali
+revelation|n|pengungkapan
+revenge|n|balas dendam
+reverse|v,n,adj|membalik; kebalikan; terbalik
+revival|n|kebangkitan
+revive|v|menghidupkan kembali
+revolutionary|adj|revolusioner
+rhetoric|n|retorika
+rifle|n|senapan
+riot|n|kerusuhan
+rip|v|merobek
+ritual|n|ritual
+robust|adj|tangguh
+rock|v|mengayun; mengguncang
+rod|n|batang
+rotate|v|berputar
+rotation|n|rotasi
+ruling|n|putusan
+rumour|n|desas-desus
+sack|v|memecat
+sacred|adj|sakral
+sacrifice|n,v|pengorbanan; mengorbankan
+saint|n|santo; orang suci
+sake|n|demi kepentingan
+sanction|n|sanksi
+say|n|hak bicara
+scattered|adj|tersebar
+sceptical|adj|skeptis
+scope|n|cakupan
+screw|v,n|memutar sekrup; sekrup
+scrutiny|n|pengawasan ketat
+seal|v,n|menyegel; segel
+secular|adj|sekuler
+seemingly|adv|tampaknya
+segment|n|segmen
+seize|v|merebut; menyita
+seldom|adv|jarang
+selective|adj|selektif
+senator|n|senator
+sensation|n|sensasi
+sensitivity|n|kepekaan
+sentiment|n|sentimen
+separation|n|pemisahan
+serial|adj|berseri
+settlement|n|permukiman; penyelesaian
+set-up|n|pengaturan
+sexuality|n|seksualitas
+shareholder|n|pemegang saham
+shatter|v|menghancurkan
+shed|v|menumpahkan; melepaskan
+sheer|adj|semata-mata
+shipping|n|pengiriman
+shoot|n|tunas
+shrink|v|menyusut
+shrug|v|mengangkat bahu
+sigh|v,n|menghela napas; desahan
+simulate|v|mensimulasikan
+simulation|n|simulasi
+simultaneously|adv|secara bersamaan
+sin|n|dosa
+situated|adj|terletak
+sketch|n|sketsa
+skip|v|melewatkan; melompat-lompat
+slam|v|membanting
+slap|v|menampar
+slash|v|menebas; memangkas
+slavery|n|perbudakan
+slot|n|celah; slot
+smash|v|menghancurkan
+snap|v|mematahkan; membentak
+soak|v|merendam
+soar|v|melonjak
+socialist|adj|sosialis
+sole|adj|satu-satunya
+solely|adv|semata-mata
+solicitor|n|pengacara (Inggris)
+solidarity|n|solidaritas
+solo|adj,n|solo; tunggal
+sound|adj|sehat; kuat
+sovereignty|n|kedaulatan
+spam|n|spam
+span|v,n|mencakup; rentang
+spare|v|menyisihkan; mengampuni
+spark|v|memicu
+specialized|adj|khusus
+specification|n|spesifikasi
+specimen|n|spesimen
+spectacle|n|tontonan
+spectrum|n|spektrum
+spell|n|mantra; masa
+sphere|n|bola; ranah
+spin|v,n|memutar; putaran
+spine|n|tulang belakang
+spotlight|n|sorotan
+spouse|n|pasangan hidup
+spy|n,v|mata-mata; memata-matai
+squad|n|regu
+squeeze|v|memeras; menekan
+stab|v|menikam
+stability|n|stabilitas
+stabilize|v|menstabilkan
+stake|n|taruhan; saham
+standing|adj|tetap; berdiri
+stark|adj|mencolok; suram
+statistical|adj|statistik
+steer|v|mengemudikan
+stem|n,v|batang; berasal
+stereotype|n|stereotip
+stimulus|n|rangsangan
+stir|v|mengaduk
+storage|n|penyimpanan
+straightforward|adj|lugas; mudah
+strain|n|tekanan; ketegangan
+strand|n|helai
+strategic|adj|strategis
+striking|adj|mencolok
+strip|n|potongan panjang sempit
+strip|v|melucuti; menanggalkan
+strive|v|berusaha keras
+structural|adj|struktural
+stumble|v|tersandung
+stun|v|mengagetkan; membuat pingsan
+submission|n|penyerahan; kepatuhan
+subscriber|n|pelanggan
+subscription|n|langganan
+subsidy|n|subsidi
+substantial|adj|besar; substansial
+substantially|adv|secara substansial
+substitute|n,v|pengganti; menggantikan
+substitution|n|penggantian
+subtle|adj|halus
+suburban|adj|pinggiran kota
+succession|n|suksesi
+successive|adj|berturut-turut
+successor|n|penerus
+suck|v|menghisap
+sue|v|menggugat
+suicide|n|bunuh diri
+suite|n|suite; rangkaian ruangan
+summit|n|puncak; KTT
+superb|adj|sangat bagus
+superior|adj|lebih unggul
+supervise|v|mengawasi
+supervision|n|pengawasan
+supervisor|n|penyelia
+supplement|n,v|suplemen; melengkapi
+supportive|adj|suportif
+supposedly|adv|konon
+suppress|v|menekan
+supreme|adj|tertinggi
+surge|n,v|lonjakan; melonjak
+surgical|adj|bedah
+surplus|n|surplus
+surrender|v|menyerah
+surveillance|n|pengawasan
+suspension|n|penangguhan
+suspicion|n|kecurigaan
+suspicious|adj|mencurigakan
+sustain|v|mempertahankan
+swing|v,n|berayun; ayunan
+sword|n|pedang
+symbolic|adj|simbolis
+syndrome|n|sindrom
+synthesis|n|sintesis
+systematic|adj|sistematis
+tackle|n|tekel
+tactic|n|taktik
+tactical|adj|taktis
+taxpayer|n|wajib pajak
+tempt|v|menggoda
+tenant|n|penyewa
+tender|adj|lembut; empuk
+tenure|n|masa jabatan
+terminal|adj|terminal; stadium akhir
+terminate|v|mengakhiri
+terrain|n|medan
+terrific|adj|luar biasa
+testify|v|bersaksi
+testimony|n|kesaksian
+texture|n|tekstur
+thankfully|adv|syukurlah
+theatrical|adj|teatrikal
+theology|n|teologi
+theoretical|adj|teoretis
+thereafter|adv|setelah itu
+thereby|adv|dengan demikian
+thoughtful|adj|penuh pertimbangan
+thought-provoking|adj|menggugah pikiran
+thread|n|benang; utas
+threshold|n|ambang batas
+thrilled|adj|sangat gembira
+thrive|v|berkembang pesat
+tide|n|pasang surut
+tighten|v|mengencangkan
+timber|n|kayu balok
+timely|adj|tepat waktu
+tobacco|n|tembakau
+tolerance|n|toleransi
+tolerate|v|menoleransi
+toll|n|korban; tarif tol
+top|v|mengungguli
+torture|n,v|penyiksaan; menyiksa
+toss|v|melempar
+total|v|berjumlah
+toxic|adj|beracun
+trace|n|jejak
+trademark|n|merek dagang
+trail|n,v|jalur; menyeret
+trailer|n|trailer
+transaction|n|transaksi
+transcript|n|transkrip
+transformation|n|transformasi
+transit|n|transit
+transmission|n|penularan; transmisi
+transparency|n|transparansi
+transparent|adj|transparan
+trauma|n|trauma
+treaty|n|perjanjian
+tremendous|adj|luar biasa besar
+tribal|adj|kesukuan
+tribunal|n|pengadilan khusus
+tribute|n|penghormatan
+trigger|n|pemicu
+trio|n|trio
+triumph|n|kemenangan
+trophy|n|piala
+troubled|adj|bermasalah
+trustee|n|wali amanat
+tuition|n|biaya kuliah; pengajaran
+turnout|n|jumlah kehadiran
+turnover|n|omzet; pergantian
+twist|v,n|memutar; putaran
+undergraduate|n|mahasiswa S1
+underlying|adj|mendasari
+undermine|v|merusak; melemahkan
+undoubtedly|adv|tak diragukan lagi
+unify|v|menyatukan
+unprecedented|adj|belum pernah terjadi
+unveil|v|meresmikan; membuka
+upcoming|adj|akan datang
+upgrade|v,n|meningkatkan; peningkatan
+uphold|v|menjunjung
+utility|n|utilitas; kegunaan
+utilize|v|memanfaatkan
+utterly|adv|sama sekali
+vacuum|n|ruang hampa; penyedot debu
+vague|adj|samar
+validity|n|validitas
+vanish|v|lenyap
+variable|n,adj|variabel; berubah-ubah
+varied|adj|beragam
+vein|n|pembuluh vena
+venture|n,v|usaha; berani mencoba
+verbal|adj|lisan
+verdict|n|putusan
+verify|v|memverifikasi
+verse|n|bait; ayat
+versus|prep|melawan
+vessel|n|kapal; bejana
+veteran|n|veteran
+viable|adj|layak
+vibrant|adj|bersemangat; cerah
+vice|n|keburukan; wakil
+vicious|adj|ganas; kejam
+villager|n|penduduk desa
+violate|v|melanggar
+violation|n|pelanggaran
+virtue|n|kebajikan
+vocal|adj|vokal
+vow|v|bersumpah
+vulnerability|n|kerentanan
+vulnerable|adj|rentan
+ward|n|bangsal; wilayah
+warehouse|n|gudang
+warfare|n|peperangan
+warrant|n,v|surat perintah; membenarkan
+warrior|n|prajurit
+weaken|v|melemahkan
+weave|v|menenun
+weed|n|gulma
+well|n|sumur
+well-being|n|kesejahteraan
+whatsoever|adv|sama sekali
+whereby|adv|yang dengannya
+whilst|conj|sementara
+whip|v|mencambuk; mengocok
+wholly|adv|sepenuhnya
+widen|v|memperlebar
+widow|n|janda
+width|n|lebar
+willingness|n|kesediaan
+wipe|v|menyeka
+wit|n|kecerdasan; humor
+withdrawal|n|penarikan
+workout|n|latihan fisik
+worship|n,v|ibadah; menyembah
+worthwhile|adj|bermanfaat
+worthy|adj|layak
+yell|v|berteriak
+yield|n,v|hasil; menghasilkan
+youngster|n|anak muda`;
+
+/* Kata kerja tidak beraturan. Format: dasar|V2|V3 */
+const IRREGULAR_RAW = `arise|arose|arisen
+be|was, were|been
+bear|bore|borne
+beat|beat|beaten
+become|became|become
+begin|began|begun
+bend|bent|bent
+bet|bet|bet
+bid|bid|bid
+bind|bound|bound
+bite|bit|bitten
+bleed|bled|bled
+blow|blew|blown
+break|broke|broken
+breed|bred|bred
+bring|brought|brought
+broadcast|broadcast|broadcast
+build|built|built
+burn|burned, burnt|burned, burnt
+burst|burst|burst
+buy|bought|bought
+cast|cast|cast
+catch|caught|caught
+choose|chose|chosen
+cling|clung|clung
+come|came|come
+cost|cost|cost
+creep|crept|crept
+cut|cut|cut
+deal|dealt|dealt
+dig|dug|dug
+dive|dived|dived
+do|did|done
+draw|drew|drawn
+dream|dreamed, dreamt|dreamed, dreamt
+drink|drank|drunk
+drive|drove|driven
+eat|ate|eaten
+fall|fell|fallen
+feed|fed|fed
+feel|felt|felt
+fight|fought|fought
+find|found|found
+fit|fitted|fitted
+flee|fled|fled
+fly|flew|flown
+forbid|forbade|forbidden
+forecast|forecast|forecast
+forget|forgot|forgotten
+forgive|forgave|forgiven
+freeze|froze|frozen
+get|got|got
+give|gave|given
+go|went|gone
+grind|ground|ground
+grow|grew|grown
+hang|hung|hung
+have|had|had
+hear|heard|heard
+hide|hid|hidden
+hit|hit|hit
+hold|held|held
+hurt|hurt|hurt
+keep|kept|kept
+know|knew|known
+lay|laid|laid
+lead|led|led
+lean|leaned, leant|leaned, leant
+leap|leaped, leapt|leaped, leapt
+learn|learned, learnt|learned, learnt
+leave|left|left
+lend|lent|lent
+let|let|let
+lie|lay, lied|lain, lied
+light|lit|lit
+lose|lost|lost
+make|made|made
+mean|meant|meant
+meet|met|met
+mistake|mistook|mistaken
+overcome|overcame|overcome
+oversee|oversaw|overseen
+pay|paid|paid
+plead|pleaded|pleaded
+prove|proved|proved, proven
+put|put|put
+quit|quit|quit
+read|read|read
+rebuild|rebuilt|rebuilt
+rid|rid|rid
+ride|rode|ridden
+ring|rang|rung
+rise|rose|risen
+run|ran|run
+say|said|said
+see|saw|seen
+seek|sought|sought
+sell|sold|sold
+send|sent|sent
+set|set|set
+shake|shook|shaken
+shed|shed|shed
+shine|shone|shone
+shoot|shot|shot
+show|showed|shown
+shrink|shrank|shrunk
+shut|shut|shut
+sing|sang|sung
+sink|sank|sunk
+sit|sat|sat
+sleep|slept|slept
+slide|slid|slid
+smell|smelled, smelt|smelled, smelt
+speak|spoke|spoken
+speed|sped|sped
+spell|spelled, spelt|spelled, spelt
+spend|spent|spent
+spill|spilled, spilt|spilled, spilt
+spin|spun|spun
+split|split|split
+spoil|spoiled, spoilt|spoiled, spoilt
+spread|spread|spread
+spring|sprang|sprung
+stand|stood|stood
+steal|stole|stolen
+stick|stuck|stuck
+strike|struck|struck
+strive|strove|striven
+swear|swore|sworn
+sweep|swept|swept
+swim|swam|swum
+swing|swung|swung
+take|took|taken
+teach|taught|taught
+tear|tore|torn
+tell|told|told
+think|thought|thought
+throw|threw|thrown
+undergo|underwent|undergone
+understand|understood|understood
+undertake|undertook|undertaken
+uphold|upheld|upheld
+upset|upset|upset
+wake|woke|woken
+wear|wore|worn
+weave|wove|woven
+win|won|won
+wind|wound|wound
+withdraw|withdrew|withdrawn
+write|wrote|written`;
+
+/* ---------- B. MENGOLAH DATA ---------- */
+let currentLevel = "A1";
+const WORDS = WORDS_RAW.split("\n").reduce((list, line) => {
+  if (line[0] === "#") { currentLevel = line.slice(1); return list; }
+  const [w, p, t] = line.split("|");
+  list.push({ w, p: p.split(","), t, l: currentLevel });
+  return list;
+}, []);
+
+const IRREGULAR = IRREGULAR_RAW.split("\n").reduce((o, line) => {
+  const [base, v2, v3] = line.split("|");
+  o[base] = [v2, v3];
+  return o;
+}, {});
+
+/* ---------- C. KONSTANTA & ALAT BANTU ---------- */
+const POS_NAMES = {
+  n: "Noun (kata benda)", v: "Verb (kata kerja)", adj: "Adjective (kata sifat)",
+  adv: "Adverb (kata keterangan)", prep: "Preposition (kata depan)",
+  conj: "Conjunction (kata sambung)", pron: "Pronoun (kata ganti)",
+  det: "Determiner (penentu)", o: "Lainnya (artikel, modal, seruan)"
+};
+const POS_SHORT = { n: "Noun", v: "Verb", adj: "Adj", adv: "Adv", prep: "Prep", conj: "Conj", pron: "Pron", det: "Det", o: "Lainnya" };
+const POS_ORDER = Object.keys(POS_NAMES);
+const groupOf = p => (POS_NAMES[p] ? p : "o");
+const $ = id => document.getElementById(id);
+
+let posFilter = "all", levelFilter = "all", query = "", irrOnly = false;
+
+/* ---------- D. TAMPILAN DAFTAR ---------- */
+function matches(e) {
+  if (levelFilter !== "all" && e.l !== levelFilter) return false;
+  if (irrOnly && !isIrregular(e)) return false;
+  return !query || e.w.toLowerCase().includes(query) || e.t.toLowerCase().includes(query);
+}
+
+function renderChips() {
+  const count = { all: WORDS.length };
+  POS_ORDER.forEach(k => { count[k] = WORDS.filter(e => groupOf(e.p[0]) === k).length; });
+  $("lchips").innerHTML = ["all", ...new Set(WORDS.map(e => e.l))].map(k =>
+    `<button data-l="${k}" class="${levelFilter === k ? "on" : ""}">${k === "all" ? "Semua level" : k}</button>`).join("") + `<button data-irr="1" class="${irrOnly ? "on" : ""}">Irregular saja</button>`;
+  $("chips").innerHTML = ["all", ...POS_ORDER.filter(k => count[k])].map(k =>
+    `<button data-k="${k}" class="${posFilter === k ? "on" : ""}">${k === "all" ? "Semua" : POS_SHORT[k]} ${count[k]}</button>`).join("");
+}
+
+function renderRow(e) {
+  const verbBtn = e.p.includes("v") ? `<button class="vb" data-w="${e.w}">V1–5</button>` : "";
+  const adjBtn = e.p.includes("adj") && !NO_ADJ_BTN.has(e.w) ? `<button class="ab" data-w="${e.w}">Adj 1–3</button>` : "";
+  const nounBtn = e.p.includes("n") && !NO_NOUN_BTN.has(e.w) ? `<button class="nb" data-w="${e.w}">Noun 1–2</button>` : "";
+  return `<div class="row">
+    <div>
+      <span class="w">${e.w}</span><button class="sp" data-say="${e.w}" title="Ucapkan">🔊</button><button class="sp" data-eja="${e.w}" title="Eja">eja</button>
+      <span class="p">${e.l} · ${e.p.join(" · ")}${isIrregular(e) ? " · irregular" : ""}</span>
+    </div>
+    <div class="t">${e.t}</div>${verbBtn}${adjBtn}${nounBtn}
+  </div>`;
+}
+
+function render() {
+  renderChips();
+  let html = "";
+  POS_ORDER.forEach(k => {
+    if (posFilter !== "all" && posFilter !== k) return;
+    const items = WORDS.filter(e => groupOf(e.p[0]) === k && matches(e));
+    if (!items.length) return;
+    html += `<h2>${POS_NAMES[k]} <small>· ${items.length}</small></h2>` + items.map(renderRow).join("");
+  });
+  $("out").innerHTML = html || '<div class="empty">Tidak ada hasil.</div>';
+}
+
+/* ---------- E. FITUR V1-5 (bentuk kata kerja) ----------
+   V1 dasar, V2 lampau, V3 participle, V4 -ing, V5 -s/-es.
+   Kata tidak beraturan diambil dari IRREGULAR; sisanya dihitung dengan aturan ejaan. */
+const DOUBLE_LIST = new Set("begin forget regret admit commit submit permit prefer refer infer incur occur control compel rebel patrol equip enrol fulfil upset quit transmit program model level label cancel travel signal total fuel equal".split(" "));
+const SPECIAL = { be: ["being", "is"], have: ["having", "has"] };
+const doubles = w => DOUBLE_LIST.has(w) || /^[^aeiou]*[aeiou][^aeiouwxy]$/.test(w);
+
+function edForm(w) {
+  if (w.endsWith("e")) return w + "d";
+  if (/[^aeiou]y$/.test(w)) return w.slice(0, -1) + "ied";
+  return doubles(w) ? w + w.slice(-1) + "ed" : w + "ed";
+}
+function ingForm(w) {
+  if (w.endsWith("ie")) return w.slice(0, -2) + "ying";
+  if (w.endsWith("e") && !/(ee|ye|oe)$/.test(w)) return w.slice(0, -1) + "ing";
+  return doubles(w) ? w + w.slice(-1) + "ing" : w + "ing";
+}
+function sForm(w) {
+  if (/(s|x|z|ch|sh|o)$/.test(w)) return w + "es";
+  if (/[^aeiou]y$/.test(w)) return w.slice(0, -1) + "ies";
+  return w + "s";
+}
+function verbForms(w) {
+  const irr = IRREGULAR[w], sp = SPECIAL[w];
+  return [w, irr ? irr[0] : edForm(w), irr ? irr[1] : edForm(w), sp ? sp[0] : ingForm(w), sp ? sp[1] : sForm(w)];
+}
+/* Panel kecil di bawah baris. Satu baris boleh punya beberapa panel (kata kerja + sifat). */
+function panelOf(row, kind) {
+  let n = row.nextElementSibling;
+  while (n && n.classList.contains("vf")) { if (n.dataset.k === kind) return n; n = n.nextElementSibling; }
+  return null;
+}
+function lastPanel(row) {
+  let n = row;
+  while (n.nextElementSibling && n.nextElementSibling.classList.contains("vf")) n = n.nextElementSibling;
+  return n;
+}
+function showPanel(btn, kind, labels, forms, info) {
+  const row = btn.closest(".row"), old = panelOf(row, kind);
+  if (old) { old.remove(); btn.classList.remove("on"); return; }
+  const panel = document.createElement("div");
+  panel.className = "vf";
+  panel.dataset.k = kind;
+  const plain = s => s.replace(/<[^>]*>/g, "").replace(/\(.*?\)/g, "").trim();
+  panel.innerHTML = labels.map((x, i) =>
+    `<div><b>${x}</b>${forms[i]}${plain(forms[i]) === "—" ? "" : `<button class="sp" data-say="${plain(forms[i])}" title="Ucapkan">🔊</button>`}</div>`).join("") +
+    `<button class="sp all" data-seq="${forms.map(plain).filter(x => x !== "—").join("|")}" title="Ucapkan semua">🔊 semua</button>`;
+  if (info) panel.querySelector(".all").insertAdjacentHTML("beforebegin", `<div class="inf">${info}</div>`);
+  row.after(panel);
+  btn.classList.add("on");
+}
+function toggleForms(btn) {
+  const w = btn.dataset.w;
+  if (btn.classList.contains("nb")) { const n = nounForms(w); showPanel(btn, "n", ["Singular", "Plural (jamak)"], [n.sg, n.pl], n.info); }
+  else if (btn.classList.contains("ab")) showPanel(btn, "a", ["Dasar", "Comparative (lebih …)", "Superlative (paling …)"], adjForms(w));
+  else showPanel(btn, "v", ["V1 dasar", "V2 lampau", "V3 participle", "V4 -ing", "V5 -s/-es"], verbForms(w));
+}
+
+/* ---------- E2. FITUR Adj 1-3 (kata sifat) ----------
+   Dasar, comparative, superlative. Kata tidak beraturan dari ADJ_IRREGULAR;
+   sisanya: -er/-est (kata pendek, -y, dll.) atau more/most (kata panjang). */
+const ADJ_IRREGULAR = {
+  good: ["better", "best"], well: ["better", "best"], bad: ["worse", "worst"], ill: ["worse", "worst"],
+  far: ["farther, further", "farthest, furthest"], little: ["less, littler", "least, littlest"],
+  old: ["older, elder", "oldest, eldest"], few: ["fewer", "fewest"]
+};
+const NO_ADJ_BTN = new Set("best better worse worst latest further farther less least more most first last next other another".split(" "));
+const ADJ_ER_LIST = new Set("clever narrow simple gentle quiet polite common cruel pleasant handsome stupid solid sincere severe tender shallow able noble subtle humble".split(" "));
+const ADJ_MORE_LIST = new Set("proper eager upper outer inner even".split(" "));
+const NO_COMPARE = new Set("dead final perfect unique impossible entire whole main only pregnant married wooden daily weekly monthly annual nuclear solar digital total complete maximum minimum medical electric ideal".split(" "));
+const syllables = w => (w.toLowerCase().replace(/([^l])e$/, "$1").match(/[aeiouy]+/g) || []).length;
+function erForm(w, suf) {
+  if (w.endsWith("e")) return w + suf.slice(1);
+  if (/[^aeiou]y$/.test(w)) return w.slice(0, -1) + "i" + suf;
+  if (/^[^aeiou]*[aeiou][^aeiouwxy]$/.test(w)) return w + w.slice(-1) + suf;
+  return w + suf;
+}
+function adjForms(w) {
+  if (ADJ_IRREGULAR[w]) return [w, ...ADJ_IRREGULAR[w]];
+  const n = syllables(w);
+  const shortForm = n === 1 || ADJ_ER_LIST.has(w) || (n === 2 && /(y|er|ow|le)$/.test(w)) || (n === 3 && /^un.*y$/.test(w));
+  const longSuffix = n > 1 && /(ed|ing|ful|less|ous|ive|ic|al|ent|ant|ish|ible|able)$/.test(w) && !ADJ_ER_LIST.has(w);
+  const useMore = /[\s-]/.test(w) || ADJ_MORE_LIST.has(w) || longSuffix || !shortForm;
+  const note = NO_COMPARE.has(w) ? " <i>(jarang dipakai)</i>" : "";
+  if (useMore || NO_COMPARE.has(w)) return [w, "more " + w + note, "most " + w + note];
+  return [w, erForm(w, "er"), erForm(w, "est")];
+}
+
+/* ---------- E3. FITUR Noun 1-2 (kata benda: singular & plural) ----------
+   Reguler: +s / +es / konsonan+y → -ies. Irregular: NOUN_IRREGULAR + aturan -man → -men, -child → -children, -person → -people.
+   Uncountable (tanpa jamak) dan selalu-jamak ditandai tersendiri.
+   Filter "Irregular saja" memakai isIrregular() untuk kata kerja, sifat, dan benda. */
+const NOUN_IRREGULAR = {
+  man: "men", woman: "women", child: "children", person: "people (atau persons)", foot: "feet", tooth: "teeth", mouse: "mice", goose: "geese",
+  sheep: "sheep", fish: "fish (atau fishes)", series: "series", species: "species", means: "means", aircraft: "aircraft", offspring: "offspring", headquarters: "headquarters",
+  crisis: "crises", analysis: "analyses", basis: "bases", thesis: "theses", hypothesis: "hypotheses", diagnosis: "diagnoses", emphasis: "emphases", synthesis: "syntheses",
+  criterion: "criteria", phenomenon: "phenomena", medium: "media (atau mediums)", stimulus: "stimuli", curriculum: "curricula (atau curriculums)",
+  stadium: "stadiums (atau stadia)", formula: "formulas (atau formulae)", index: "indexes (atau indices)", bacteria: "bacteria", data: "data", media: "media",
+  life: "lives", wife: "wives", knife: "knives", leaf: "leaves", half: "halves", thief: "thieves", shelf: "shelves", self: "selves",
+  hero: "heroes", potato: "potatoes", tomato: "tomatoes", echo: "echoes", penny: "pennies (atau pence)", quiz: "quizzes"
+};
+const NOUN_SG = { data: "datum", media: "medium", bacteria: "bacterium", people: "person" };
+const PLURAL_ONLY = new Set("people clothes trousers jeans pants police goods earnings odds remains proceeds proceedings arms teens terms cattle graphics".split(" "));
+const UNCOUNTABLE = new Set("advice information news furniture money music homework equipment evidence knowledge traffic weather air rice bread butter milk sugar salt meat cheese food soup tea coffee ice snow rain progress research luck peace health happiness honesty safety pollution poverty jewellery litter rubbish software hardware machinery infrastructure oxygen hydrogen carbon protein nutrition freedom justice violence pride courage patience wisdom wealth welfare unity silence iron gold silver copper steel wool cotton silk leather fur rubber plastic sand soil dirt dust smoke steam grass cream flour wheat tobacco timber footage feedback spam mathematics maths physics politics economics electronics cash fun".split(" "));
+const NO_NOUN_BTN = new Set("January February March April May June July August September October November December Monday Tuesday Wednesday Thursday Friday Saturday Sunday AIDS IT".split(" "));
+function regularPlural(w) {
+  if (/(s|x|z|ch|sh)$/.test(w)) return w + "es";
+  if (/[^aeiou]y$/.test(w)) return w.slice(0, -1) + "ies";
+  return w + "s";
+}
+function nounForms(w) {
+  const sg = NOUN_SG[w] || w;
+  let pl, kind, one = sg;
+  if (PLURAL_ONLY.has(w)) { one = NOUN_SG[w] || "—"; pl = w; kind = "pl"; }
+  else if (UNCOUNTABLE.has(w)) { pl = "—"; kind = "un"; }
+  else if (NOUN_IRREGULAR[w]) { pl = NOUN_IRREGULAR[w]; kind = "irr"; }
+  else if (/man$/.test(w) && w !== "human") { pl = w.slice(0, -3) + "men"; kind = "irr"; }
+  else if (/child$/.test(w)) { pl = w + "ren"; kind = "irr"; }
+  else if (/person$/.test(w)) { pl = w.slice(0, -6) + "people"; kind = "irr"; }
+  else { pl = regularPlural(w); kind = "reg"; }
+  const info = {
+    reg: `<span class="tag">reguler</span> jamak biasa (+s / +es / -y → -ies)`,
+    irr: `<span class="tag irr">irregular</span> bentuk jamak tidak biasa`,
+    un: `<span class="tag irr">uncountable</span> umumnya tidak punya bentuk jamak`,
+    pl: `<span class="tag irr">selalu jamak</span> hanya dipakai dalam bentuk jamak`
+  }[kind];
+  return { sg: one, pl, kind, info };
+}
+function isIrregular(e) {
+  return !!((e.p.includes("v") && (IRREGULAR[e.w] || SPECIAL[e.w])) ||
+    (e.p.includes("adj") && ADJ_IRREGULAR[e.w]) ||
+    (e.p.includes("n") && !NO_NOUN_BTN.has(e.w) && nounForms(e.w).kind === "irr"));
+}
+
+/* ---------- F. FITUR SUARA & PENGEJAAN ----------
+   Memakai suara bawaan perangkat (Web Speech API). */
+let accent = "en-GB", token = 0;
+const TTS = "speechSynthesis" in window;
+if (!TTS) {
+  document.body.classList.add("nots");
+  document.querySelector(".acc").textContent = "Tampilan ini belum mendukung suara. Buka link ini di Chrome atau Safari.";
+} else {
+  speechSynthesis.getVoices();
+}
+const LETTER_NAME = { a: "ay", b: "bee", c: "see", d: "dee", e: "ee", f: "eff", g: "jee", h: "aitch", i: "eye", j: "jay", k: "kay", l: "el", m: "em", n: "en", o: "oh", p: "pee", q: "cue", r: "are", s: "ess", t: "tee", u: "you", v: "vee", w: "double you", x: "ex", y: "why", z: "zed", "-": "hyphen", " ": "space", "’": "apostrophe", "'": "apostrophe" };
+
+function pickVoice() {
+  const v = speechSynthesis.getVoices();
+  return v.find(x => x.lang.replace("_", "-") === accent) || v.find(x => x.lang.startsWith("en")) || null;
+}
+function say(text, onEnd, onStart) {
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = accent;
+  const voice = pickVoice();
+  if (voice) u.voice = voice;
+  u.rate = 0.9;
+  if (onStart) u.onstart = onStart;
+  if (onEnd) u.onend = onEnd;
+  speechSynthesis.speak(u);
+}
+function resetAudio() {
+  speechSynthesis.cancel();
+  document.querySelectorAll(".sl").forEach(x => x.remove());
+  document.querySelectorAll(".vf div.on").forEach(x => x.classList.remove("on"));
+  document.querySelectorAll(".sp.on").forEach(x => x.classList.remove("on"));
+}
+function speakWord(w, btn) {
+  const my = ++token;
+  resetAudio();
+  btn.classList.add("on");
+  say(w, () => { if (my === token) btn.classList.remove("on"); });
+}
+function spell(w, btn) {
+  const wasOn = btn.classList.contains("on");
+  ++token; resetAudio();
+  if (wasOn) return;
+  const my = token;
+  btn.classList.add("on");
+  const row = btn.closest(".row"), letters = [...w.toLowerCase()];
+  const panel = document.createElement("div");
+  panel.className = "sl";
+  panel.innerHTML = letters.map(c => `<span>${c === " " ? "␣" : c.toUpperCase()}</span>`).join("");
+  lastPanel(row).after(panel);
+  const boxes = [...panel.children];
+  let i = 0;
+  const step = () => {
+    if (my !== token) return;
+    if (i >= letters.length) {
+      boxes.forEach(b => b.classList.remove("on"));
+      say(w, () => { if (my === token) btn.classList.remove("on"); });
+      return;
+    }
+    const k = i++, c = letters[k];
+    const name = c === "z" && accent === "en-US" ? "zee" : (LETTER_NAME[c] || c);
+    say(name, step, () => {
+      if (my !== token) return;
+      boxes.forEach(b => b.classList.remove("on"));
+      boxes[k].classList.add("on");
+    });
+  };
+  step();
+}
+
+/* Ucapkan semua bentuk (V1 sampai V5, atau dasar-comparative-superlative) berurutan */
+function speakAll(list, btn) {
+  const wasOn = btn.classList.contains("on");
+  ++token; resetAudio();
+  if (wasOn) return;
+  const my = token;
+  btn.classList.add("on");
+  const cells = [...btn.parentElement.querySelectorAll("div")];
+  let i = 0;
+  const step = () => {
+    if (my !== token) return;
+    cells.forEach(c => c.classList.remove("on"));
+    if (i >= list.length) { btn.classList.remove("on"); return; }
+    const k = i++;
+    say(list[k], step, () => {
+      if (my !== token) return;
+      cells.forEach(c => c.classList.remove("on"));
+      cells[k].classList.add("on");
+    });
+  };
+  step();
+}
+
+/* ---------- G. EVENT (menghubungkan HTML dengan fungsi di atas) ---------- */
+$("out").addEventListener("click", e => {
+  const vb = e.target.closest(".vb, .ab, .nb");
+  if (vb) return toggleForms(vb);
+  const sp = e.target.closest(".sp");
+  if (!sp || !TTS) return;
+  if (sp.dataset.say) speakWord(sp.dataset.say, sp);
+  else if (sp.dataset.eja) spell(sp.dataset.eja, sp);
+  else if (sp.dataset.seq) speakAll(sp.dataset.seq.split("|"), sp);
+});
+if ($("ac")) $("ac").addEventListener("click", e => {
+  accent = accent === "en-GB" ? "en-US" : "en-GB";
+  e.target.textContent = accent === "en-GB" ? "UK" : "US";
+});
+$("q").addEventListener("input", e => { query = e.target.value.trim().toLowerCase(); render(); });
+$("lchips").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { if (b.dataset.irr) irrOnly = !irrOnly; else levelFilter = b.dataset.l; render(); } });
+$("chips").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { posFilter = b.dataset.k; render(); } });
+
+render();
+</script>
+</body>
+</html>
